@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="th"><head>
+<!-- IHC Stock · ออกแบบโปรแกรมโดย Phakamas Manop · © 2026 Phakamas Manop สงวนลิขสิทธิ์ -->
+<meta name="author" content="Phakamas Manop"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IHC Stock</title>
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAFH0lEQVR4Xu3dP27VShTHcS5iC1BGeitISwc9UnYBDeVbxytpYBeR6KGjzQqQUpJFgMyTkWNsz5mZc8aen7+fjuRmxld8c+5chz+XJzt6/vbLzx23R5CHT68vQUsnNduYeM+tVeShQRMxlkTGHRI0IcMiImzXoAkZJTzDdgmakOHBI+yntRdCzPDi0VJV0B4XAEzVNlV05KjdFLAoOYJkT2hiRislrWUFXbIBUCO3OXPQuQsDXnLaMwWdsyAQwdpgMmjrQkA0S4vJoIGebAZt+Y4AWko1uRp06guBvWy1uRg0MePo1hrlDA0pfwXNdEYvllplQkPKo6CZzujNvFkmNKT8CZrpjF5N22VCQwpBQ8rvoDluoHdjw0xoSCFoSCFoSCFoSLnwhhBKmNCQQtCQQtCQQtCQQtCQ8kzq2WT48fFVxqP79OLd1z4vvAITGlIIGlIIGlIIGlIIGlIIGlL4w0kFWt7yO+OttxpM6EwtYx603q93BJ1hr7j22rdHHDmMSqLaOi54r4f/EbRBTnwlZ97o9c+EoBOssZWEPNdyL1WcoR14xDzwWufMmNAbUhMzMsA99+4ZE3pFKqi9Hf369kLQhSKnM8ePcgRdIDrmUat9lBD0gl5eznu5zpYIOlPrqdl6v94RNKQQ9ExvL+O9XW80gs6w18v/Xvv2iKAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAh5ZnUszmYl+//Wb2ibx++H+xqNRC0s62Ip6aPI24/BO3EGvKS8WsJux5naAc1Ma9NbZQh6EpeMY+81zsbgq4QFV/UumdA0IWio4teXxVBF2gVW6t9lBA0pBB0ptZTs/V+vSNoSCFoSOEnhRlyX/5vr68+j8vf3N2/ydjqkdx9z4ygA0xDHo0fqwkbaRw5IIWgnS1N56nU51GHoCGFoCGFoJ2l3vSlPo86BA0p3LYLME5hr/vQsCPoQBwv2uPIASkEDSkEDSkEDSkEDSkEDSnctjuI2+ur/8ZLubm7//cgl9UdJvQBTGMezH8NO4LOcHt9lfFom7V4px+P2FcVQc+8ePe1q9/r3q43GkFDCkFn8n75X3sDOH7cez91BL2g9cv4PGrrXY7W19kDbtsVGKbmzd19wVeuW4qY6ZyPCV0oOrbo9VUR9ArLy3nUfyFhWddyfWd0ef72y88zPnGrHx9fJR/qefywTGZiXseEdmCJ0MJrnTNjQhtYpvSoZFrnhMx03kbQRjlRW+LOiXhEzGkEnaEkai/EbMMZOsNeUe21b48IOlPruFrv1zuOHBUijyCEXIYJXSEquqh1z4AJ7ahmYhOxD4IOYombiP1dhiX58TcUPHx6feEMDSkEDSkEDSkEDSm/gx4O01LPCqczNsyEhhSChpQ/QXPsQK+m7TKhIeVR0Exp9GbeLBMaUv4KmimNXiy1yoSGlMWgmdI4urVGVyc0UeOottrcPHIQNY4m1SRnaEhJBp36jgBasbSYDHpgWQiIZG3QFDRRY0/WmAfmoIkae8iJOTtookZLuTEPqv6mCv/8ASKUhDzKOnLM1WwMLKltqipojiDwVBtz9ZFjjiMISniEPKo6Q68hbFh4hhwa9IiwEXFO3hIyoZcQ97lFTOMlzYIm8vNoFe+SX2fzhaEGf5x0AAAAAElFTkSuQmCC">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAFH0lEQVR4Xu3dP27VShTHcS5iC1BGeitISwc9UnYBDeVbxytpYBeR6KGjzQqQUpJFgMyTkWNsz5mZc8aen7+fjuRmxld8c+5chz+XJzt6/vbLzx23R5CHT68vQUsnNduYeM+tVeShQRMxlkTGHRI0IcMiImzXoAkZJTzDdgmakOHBI+yntRdCzPDi0VJV0B4XAEzVNlV05KjdFLAoOYJkT2hiRislrWUFXbIBUCO3OXPQuQsDXnLaMwWdsyAQwdpgMmjrQkA0S4vJoIGebAZt+Y4AWko1uRp06guBvWy1uRg0MePo1hrlDA0pfwXNdEYvllplQkPKo6CZzujNvFkmNKT8CZrpjF5N22VCQwpBQ8rvoDluoHdjw0xoSCFoSCFoSCFoSLnwhhBKmNCQQtCQQtCQQtCQQtCQ8kzq2WT48fFVxqP79OLd1z4vvAITGlIIGlIIGlIIGlIIGlIIGlL4w0kFWt7yO+OttxpM6EwtYx603q93BJ1hr7j22rdHHDmMSqLaOi54r4f/EbRBTnwlZ97o9c+EoBOssZWEPNdyL1WcoR14xDzwWufMmNAbUhMzMsA99+4ZE3pFKqi9Hf369kLQhSKnM8ePcgRdIDrmUat9lBD0gl5eznu5zpYIOlPrqdl6v94RNKQQ9ExvL+O9XW80gs6w18v/Xvv2iKAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAh5ZnUszmYl+//Wb2ibx++H+xqNRC0s62Ip6aPI24/BO3EGvKS8WsJux5naAc1Ma9NbZQh6EpeMY+81zsbgq4QFV/UumdA0IWio4teXxVBF2gVW6t9lBA0pBB0ptZTs/V+vSNoSCFoSOEnhRlyX/5vr68+j8vf3N2/ydjqkdx9z4ygA0xDHo0fqwkbaRw5IIWgnS1N56nU51GHoCGFoCGFoJ2l3vSlPo86BA0p3LYLME5hr/vQsCPoQBwv2uPIASkEDSkEDSkEDSkEDSkEDSnctjuI2+ur/8ZLubm7//cgl9UdJvQBTGMezH8NO4LOcHt9lfFom7V4px+P2FcVQc+8ePe1q9/r3q43GkFDCkFn8n75X3sDOH7cez91BL2g9cv4PGrrXY7W19kDbtsVGKbmzd19wVeuW4qY6ZyPCV0oOrbo9VUR9ArLy3nUfyFhWddyfWd0ef72y88zPnGrHx9fJR/qefywTGZiXseEdmCJ0MJrnTNjQhtYpvSoZFrnhMx03kbQRjlRW+LOiXhEzGkEnaEkai/EbMMZOsNeUe21b48IOlPruFrv1zuOHBUijyCEXIYJXSEquqh1z4AJ7ahmYhOxD4IOYombiP1dhiX58TcUPHx6feEMDSkEDSkEDSkEDSm/gx4O01LPCqczNsyEhhSChpQ/QXPsQK+m7TKhIeVR0Exp9GbeLBMaUv4KmimNXiy1yoSGlMWgmdI4urVGVyc0UeOottrcPHIQNY4m1SRnaEhJBp36jgBasbSYDHpgWQiIZG3QFDRRY0/WmAfmoIkae8iJOTtookZLuTEPqv6mCv/8ASKUhDzKOnLM1WwMLKltqipojiDwVBtz9ZFjjiMISniEPKo6Q68hbFh4hhwa9IiwEXFO3hIyoZcQ97lFTOMlzYIm8vNoFe+SX2fzhaEGf5x0AAAAAElFTkSuQmCC">
@@ -83,7 +85,7 @@ tr:hover td{background:#fafcff}tr.click{cursor:pointer}
 .hscan{background:#fff;color:#0d47a1;border-color:#fff;font-weight:700}.hscan:hover{background:#e3eefc}.scanwrap{border:2px dashed #90b8ea;background:#f4f8fe;border-radius:12px;padding:10px 12px;margin-bottom:14px}.scanbar{display:flex;gap:6px;margin:8px 0 4px}.scanbar input{flex:1;font-size:15px;font-family:ui-monospace,Consolas,monospace}.camwrap{position:fixed;inset:0;background:#000c;z-index:120;display:flex;align-items:center;justify-content:center;padding:12px}.cambox{background:#fff;border-radius:14px;padding:12px;width:min(560px,100%)}.cambox video{width:100%;border-radius:10px;background:#000;margin:8px 0;max-height:60vh;object-fit:cover}
 </style></head>
 <body>
-<header><div style="font-size:30px">🧪</div><div><h1>ระบบสต็อก Antibody · IHC</h1><div class="sub">ทะเบียน · QC/Dilution · การใช้ (LIS) · อุณหภูมิ · สแกนบาร์โค้ด · คาดการณ์ · ซิงค์หลายเครื่อง · รูปแยกเก็บ — V8.1</div></div><div class="sp"></div><div class="clock" id="clock"></div><button class="hscan" onclick="scanOpen()" title="สแกนบาร์โค้ดขวดเพื่อค้นหา / รับเข้า">📷 สแกน</button><div id="cloudchip"></div><div id="userbox" class="row"></div></header>
+<header><div style="font-size:30px">🧪</div><div><h1>ระบบสต็อก Antibody · IHC</h1><div class="sub">ทะเบียน · QC/Dilution · การใช้ (LIS) · อุณหภูมิ · สแกนบาร์โค้ด · คาดการณ์ · ซิงค์หลายเครื่อง · รูปแยกเก็บ — V8.1 · ออกแบบโปรแกรมโดย Phakamas Manop</div></div><div class="sp"></div><div class="clock" id="clock"></div><button class="hscan" onclick="scanOpen()" title="สแกนบาร์โค้ดขวดเพื่อค้นหา / รับเข้า">📷 สแกน</button><div id="cloudchip"></div><div id="userbox" class="row"></div></header>
 <div class="shell"><aside id="nav"></aside><main id="main"></main></div>
 <div id="login" class="login hidden"></div>
 <div id="modal" class="modal hidden" onmousedown="window._mdownBackdrop=(event.target===this)" onclick="if(event.target===this&&window._mdownBackdrop)closeModal();window._mdownBackdrop=false"><div class="mbox"><div class="mhead"><b id="mtitle"></b><button onclick="closeModal()">✕</button></div><div id="mbody"></div><div class="mfoot" id="mfoot"></div></div></div>
@@ -632,7 +634,7 @@ function printDoc(title, html, opt) {
   opt = opt || {};
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
   const d = f.contentWindow.document; d.open();
-  d.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + PRINT_CSS + (opt.landscape ? '@page{size:A4 landscape}' : '') + '</style></head><body><div class="hd"><div><b>' + esc(db.settings.lab) + '</b><br>' + esc(title) + '</div><div style="text-align:right">พิมพ์เมื่อ ' + fmtDT(new Date()) + (CUR ? ' โดย ' + esc(CUR) : '') + '<br><span class="small">IHC Stock V' + VERSION + '</span></div></div>' + html + (opt.sign ? sigHtml(opt.sign) : '') + '</body></html>');
+  d.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + PRINT_CSS + (opt.landscape ? '@page{size:A4 landscape}' : '') + '</style></head><body><div class="hd"><div><b>' + esc(db.settings.lab) + '</b><br>' + esc(title) + '</div><div style="text-align:right">พิมพ์เมื่อ ' + fmtDT(new Date()) + (CUR ? ' โดย ' + esc(CUR) : '') + '<br><span class="small">IHC Stock V' + VERSION + ' · ออกแบบโปรแกรมโดย Phakamas Manop</span></div></div>' + html + (opt.sign ? sigHtml(opt.sign) : '') + '</body></html>');
   d.close();
   setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 3000); }, 350);
 }
@@ -819,8 +821,8 @@ const RECV_F = () => [
 ];
 function regRecv() {
   const recent = db.bottles.filter(b => b.received).sort((a, b) => (b.received + b.id).localeCompare(a.received + a.id)).slice(0, 20);
-  return '<div class="card"><h3>📥 รับ Antibody เข้าใหม่</h3>' + recvScanBar() + '<div class="alert info">ขวดที่รับเข้าจะอยู่ในสถานะ <b>📦 ยังไม่เปิด · รอ QC</b> → เมื่อบันทึก QC / หา Dilution ผ่าน ระบบจะเปลี่ยนเป็น <b>✅ พร้อมใช้</b> และนับ Tests จากปริมาตรขวดให้อัตโนมัติ · ถ้าเป็น Antibody ใหม่ที่ยังไม่มีในทะเบียน <b>พิมพ์ชื่อใหม่ได้เลย</b> ระบบจะเพิ่มเข้าทะเบียนให้อัตโนมัติ</div>' + peopleList() + '<datalist id="dl_abs">' + db.abs.slice().sort((a, b) => a.name.localeCompare(b.name)).map(a => '<option value="' + esc(a.name) + '">').join('') + '</datalist>' + form(RECV_F(), { abName: window._recvAb ? abName(window._recvAb) : '', qty: 1, received: todayISO(), status: 'stock', newType: 'RTU' }) + '<div id="recvInfo" class="small mut" style="margin-top:8px"></div><div class="row" style="margin-top:12px"><button class="pri" onclick="saveRecv()">💾 บันทึกรับเข้า</button></div></div>' +
-    '<div class="card"><h3>รายการรับเข้าล่าสุด<span class="sp"></span><button onclick="printRecv()">🖨️ พิมพ์ใบรับเข้า</button></h3>' + (recent.length ? '<div class="tw"><table><tr><th>วันที่รับ</th><th>Antibody</th><th>Lot</th><th>หมดอายุ</th><th class="num">ปริมาตร</th><th>ผู้รับ</th><th>สถานะ</th><th></th></tr>' + recent.map(b => '<tr><td>' + fmtD(b.received) + '</td><td>' + esc(abName(b.abId)) + '</td><td>' + esc(b.lot) + '</td><td>' + fmtD(b.exp) + '</td><td class="num">' + ml(b.vol) + '</td><td>' + esc(b.recvBy || '') + '</td><td>' + bottleBadges(b) + '</td><td><button class="sm" onclick="editBottle(\'' + b.id + '\')">✏️</button></td></tr>').join('') + '</table></div>' : '<div class="mut small">ยังไม่มีการรับเข้าในระบบ</div>') + '</div>';
+  return '<div class="card"><h3>📥 รับ Antibody เข้าใหม่</h3>' + recvScanBar() + ihcGenBox() + '<div class="alert info">ขวดที่รับเข้าจะอยู่ในสถานะ <b>📦 ยังไม่เปิด · รอ QC</b> → เมื่อบันทึก QC / หา Dilution ผ่าน ระบบจะเปลี่ยนเป็น <b>✅ พร้อมใช้</b> และนับ Tests จากปริมาตรขวดให้อัตโนมัติ · ถ้าเป็น Antibody ใหม่ที่ยังไม่มีในทะเบียน <b>พิมพ์ชื่อใหม่ได้เลย</b> ระบบจะเพิ่มเข้าทะเบียนให้อัตโนมัติ</div>' + peopleList() + '<datalist id="dl_abs">' + db.abs.slice().sort((a, b) => a.name.localeCompare(b.name)).map(a => '<option value="' + esc(a.name) + '">').join('') + '</datalist>' + form(RECV_F(), { abName: window._recvAb ? abName(window._recvAb) : '', qty: 1, received: todayISO(), status: 'stock', newType: 'RTU' }) + '<div id="recvInfo" class="small mut" style="margin-top:8px"></div><div class="row" style="margin-top:12px"><button class="pri" onclick="saveRecv()">💾 บันทึกรับเข้า</button></div></div>' +
+    '<div class="card"><h3>รายการรับเข้าล่าสุด<span class="sp"></span><button onclick="printRecentLabels()">🏷️ พิมพ์สติกเกอร์ขวด</button><button onclick="printRecv()">🖨️ พิมพ์ใบรับเข้า</button></h3>' + (recent.length ? '<div class="tw"><table><tr><th>วันที่รับ</th><th>Antibody</th><th>Lot</th><th>หมดอายุ</th><th class="num">ปริมาตร</th><th>ผู้รับ</th><th>สถานะ</th><th></th></tr>' + recent.map(b => '<tr><td>' + fmtD(b.received) + '</td><td>' + esc(abName(b.abId)) + '</td><td>' + esc(b.lot) + '</td><td>' + fmtD(b.exp) + '</td><td class="num">' + ml(b.vol) + '</td><td>' + esc(b.recvBy || '') + '</td><td>' + bottleBadges(b) + '</td><td class="row"><button class="sm" title="พิมพ์สติกเกอร์ขวด" onclick="printBottleLabels([\'' + b.id + '\'])">🏷️</button><button class="sm" onclick="editBottle(\'' + b.id + '\')">✏️</button></td></tr>').join('') + '</table></div>' : '<div class="mut small">ยังไม่มีการรับเข้าในระบบ</div>') + '</div>';
 }
 function afterReg() { if ((sub.reg || 'abs') === 'recv') { recvAbChange(); if (window._recvScan) { const g = window._recvScan; window._recvScan = null; applyScanToRecv(g); } else setTimeout(() => { const e = $('recv_scan'); if (e && !$('f_abName').value) e.focus(); }, 50); } }
 function receiveFor(id) { window._recvAb = id; go('reg', 'recv'); }
@@ -858,6 +860,7 @@ function saveRecv() {
   if (window._recvGtin) { db.settings.gtinMap[window._recvGtin] = a.id; window._recvGtin = ''; } window._recvLastKey = '';
   commit('รับเข้า ' + a.name, 'Lot ' + o.lot + ' จำนวน ' + ids.length + ' ขวด (' + ids.join(', ') + ')');
   toast('✅ รับเข้า ' + a.name + ' ' + ids.length + ' ขวดแล้ว');
+  if (confirm('พิมพ์สติกเกอร์บาร์โค้ดติดขวด ' + ids.length + ' ดวง (' + ids.join(', ') + ') เลยไหม?')) printBottleLabels(ids);
   if (o.status === 'stock' && confirm('Lot ' + o.lot + ' (' + a.name + ') ยังไม่ผ่าน QC — ต้องการทำ QC ตอนนี้เลยหรือไม่?\n\nตอบ "ตกลง" = ไปหน้า QC ทันที\nตอบ "ยกเลิก" = บันทึกเป็นสต็อก "รอ QC" ไว้ก่อน')) qcFor(ids[0]);
 }
 function printRecv() {
@@ -916,6 +919,7 @@ const BT_F = () => [
 function editBottle(id) {
   const b = btOf(id);
   openModal('✏️ แก้ไขขวด ' + id + ' · ' + abName(b.abId), form(BT_F(), b) + '<div class="small mut" style="margin-top:8px">Tests ปัจจุบัน: ' + (testsOf(b) == null ? 'รอ Dilution' : testsOf(b)) + ' · ที่มา: ' + esc(b.src || '-') + (b.expRaw ? ' · วันหมดอายุในไฟล์เดิม: ' + esc(b.expRaw) : '') + '</div>', [
+    { label: '🏷️ พิมพ์สติกเกอร์', fn: () => printBottleLabels([id]) },
     { label: '🗑️ ลบขวด', cls: 'danger', fn: () => { if (!confirm('ลบขวด ' + id + ' ?')) return; db.bottles = db.bottles.filter(x => x.id !== id); closeModal(); commit('ลบขวด ' + id, abName(b.abId) + ' Lot ' + b.lot); } },
     { label: '💾 บันทึก', cls: 'pri', fn: () => {
       const o = readForm(BT_F()); if (!o) return;
@@ -1534,7 +1538,7 @@ function showLogin(msg) {
   const us = db.settings.users;
   $('login').innerHTML = '<div class="lbox"><div style="font-size:46px">🧪</div><h2>ระบบสต็อก Antibody · IHC</h2><div class="mut small" style="margin-bottom:14px">' + esc(db.settings.lab) + '</div>' + (msg ? '<div class="alert info">' + esc(msg) + '</div>' : '') +
     (us.length ? '<div class="fld"><label>เลือกผู้ใช้</label><div class="ulist">' + us.map((u, i) => '<button class="ubtn" onclick="pickUser(' + i + ')">👤 ' + esc(u.name) + (u.pin ? ' 🔒' : '') + '</button>').join('') + '</div></div><div class="mut small" style="margin:10px 0 6px">— หรือ —</div>' : '<div class="alert info">ยังไม่มีผู้ใช้ในระบบ — พิมพ์ชื่อของคุณเพื่อเริ่มใช้งาน (เพิ่ม/ตั้งรหัส PIN ได้ที่เมนู สำรอง / ตั้งค่า)</div>') +
-    '<div class="fld"><label>' + (us.length ? 'ผู้ใช้ใหม่ (พิมพ์ชื่อ-สกุล)' : 'ชื่อ-สกุล') + '</label><input id="lg_new" placeholder="เช่น สมศรี ใจดี" onkeydown="if(event.key===\'Enter\')newUser()"></div><button class="pri" style="width:100%;margin-top:10px" onclick="newUser()">เข้าสู่ระบบ</button><div id="lg_pin"></div></div>';
+    '<div class="fld"><label>' + (us.length ? 'ผู้ใช้ใหม่ (พิมพ์ชื่อ-สกุล)' : 'ชื่อ-สกุล') + '</label><input id="lg_new" placeholder="เช่น สมศรี ใจดี" onkeydown="if(event.key===\'Enter\')newUser()"></div><button class="pri" style="width:100%;margin-top:10px" onclick="newUser()">เข้าสู่ระบบ</button><div id="lg_pin"></div><div class="mut small" style="margin-top:16px">ออกแบบโปรแกรมโดย Phakamas Manop · © 2026</div></div>';
   $('login').classList.remove('hidden'); closeModal();
   setTimeout(() => { const e = $('lg_new'); if (e && !us.length) e.focus(); }, 50);
 }
@@ -1607,35 +1611,51 @@ function gtinOk(g) {
   for (let i = 0; i < 13; i++) s += +g[i] * (i % 2 === 0 ? 3 : 1);
   return (10 - s % 10) % 10 === +g[13];
 }
-function gs1AiAt(s, i) { for (const n of [2, 3, 4]) { const k = s.substr(i, n); if (GS1_FIX[k] != null) return { ai: k, fix: GS1_FIX[k] }; if (GS1_VAR[k] != null) return { ai: k, max: GS1_VAR[k] }; } return null; }
-// เดินอ่านทีละ AI แบบ backtracking — รองรับบาร์โค้ดที่ไม่มีตัวคั่น FNC1/GS
-// fixedOnly = หลังฟิลด์ความยาวแปรผันที่ไม่มีตัวคั่น ยอมให้ตามด้วย AI ความยาวคงที่เท่านั้น (กันการตัด Lot ผิด)
-function gs1Walk(s, i, used, fixedOnly, depth) {
-  if (i >= s.length) return { f: {}, n: 0 };
-  if (s[i] === '\x1d') return gs1Walk(s, i + 1, used, false, depth);
-  if (depth > 14) return null;
-  const a = gs1AiAt(s, i); if (!a || used.includes('|' + a.ai + '|')) return null;
-  const p = i + a.ai.length, u2 = used + '|' + a.ai + '|';
-  if (a.fix != null) {
-    const v = s.substr(p, a.fix);
-    if (v.length < a.fix || !/^\d+$/.test(v)) return null;
-    if (/^1[1-7]$/.test(a.ai) && !gs1Date(v)) return null;
-    if ((a.ai === '01' || a.ai === '02') && !gtinOk(v)) return null;
-    const r = gs1Walk(s, p + a.fix, u2, fixedOnly, depth + 1); if (!r) return null;
-    r.f[a.ai] = v; r.n++; return r;
+function gs1Mod10(d) { let s = 0; for (let i = d.length - 2, w = 3; i >= 0; i--, w = 4 - w) s += +d[i] * w; return (10 - s % 10) % 10 === +d[d.length - 1]; }
+// แยก AI ทั้งหมดจากข้อความ 1 ช่วง (ไม่มีตัวคั่น GS อยู่ข้างใน) — ลองตัดทุกแบบ (มี memo) แล้วเลือกแบบที่
+// มีฟิลด์ความยาวคงที่ที่ผ่านการตรวจ (GTIN check digit / วันที่จริง) มากที่สุด และฟิลด์ความยาวแปรผันน้อยที่สุด
+// → รองรับกล้อง/เครื่องยิงที่ทิ้งตัวคั่น FNC1/GS เช่น 01…10P03879 17280301 240… 11260310
+function gs1Chunk(s) {
+  const memo = new Map();
+  const better = (x, y) => !y || x.k > y.k || (x.k === y.k && x.v < y.v);
+  const best = i => {
+    if (i >= s.length) return { k: 0, v: 0, f: [] };
+    if (memo.has(i)) return memo.get(i);
+    let res = null;
+    const take = (ai, val, next, fixed) => {
+      const r = best(next); if (!r || r.f.some(x => x[0] === ai)) return;
+      const c = { k: r.k + (fixed ? 1 : 0), v: r.v + (fixed ? 0 : 1), f: [[ai, val]].concat(r.f) };
+      if (better(c, res)) res = c;
+    };
+    for (const n of [2, 3, 4]) {
+      const ai = s.substr(i, n), p = i + n;
+      if (GS1_FIX[ai] != null) {
+        const v = s.substr(p, GS1_FIX[ai]);
+        if (v.length !== GS1_FIX[ai] || !/^\d+$/.test(v)) continue;
+        if (/^1[1-7]$/.test(ai) && !gs1Date(v)) continue;
+        if (/^0[0-2]$/.test(ai) && !gs1Mod10(v)) continue;
+        if (ai === '00' && i > 0) continue; // SSCC อยู่ต้นบาร์โค้ดเท่านั้น
+        take(ai, v, p + v.length, true);
+      } else if (GS1_VAR[ai] != null) {
+        for (let j = p + 1; j <= Math.min(s.length, p + GS1_VAR[ai]); j++) take(ai, s.slice(p, j), j, false);
+      }
+    }
+    memo.set(i, res); return res;
+  };
+  return best(0);
+}
+function gs1Walk(s) {
+  const f = {}; let n = 0;
+  for (const c of s.split('\x1d')) {
+    if (!c) continue;
+    const r = gs1Chunk(c); if (!r) return null;
+    for (const [ai, v] of r.f) { if (f[ai] != null) return null; f[ai] = v; n++; }
   }
-  if (fixedOnly) return null;
-  const gs = s.indexOf('\x1d', p);
-  if (gs >= 0) { const v = s.slice(p, gs); if (!v || v.length > a.max) return null; const r = gs1Walk(s, gs + 1, u2, false, depth + 1); if (!r) return null; r.f[a.ai] = v; r.n++; return r; }
-  let best = null; const end = Math.min(s.length, p + a.max);
-  for (let j = end; j > p; j--) { // ยาวสุดก่อน → แยกเฉพาะเมื่อได้ฟิลด์เพิ่ม
-    const r = j === s.length ? { f: {}, n: 0 } : gs1Walk(s, j, u2, true, depth + 1);
-    if (r && (!best || r.n + 1 > best.n)) { const f = Object.assign({}, r.f); f[a.ai] = s.slice(p, j); best = { f, n: r.n + 1 }; }
-  }
-  return best;
+  return { f, n };
 }
 function parseGS1(raw) {
   let s = String(raw == null ? '' : raw).replace(/[\r\n]+$/g, '').trim();
+  const ih = parseIHC(s); if (ih) return ih; // บาร์โค้ดที่โปรแกรมสร้างเอง (Ab ที่ไม่มี GS1)
   s = s.replace(/^\][A-Za-z][0-9A-Za-z]/, '').replace(/<GS>|\{GS\}|\[GS\]|\\x1d|␝|\u001d/gi, '\x1d');
   if (!s) return null;
   let f = null;
@@ -1644,7 +1664,7 @@ function parseGS1(raw) {
     while ((m = re.exec(s))) f[m[1]] = m[2].replace(/\x1d/g, '').trim();
   } else if (/^\d{13}$/.test(s)) f = { '01': '0' + s }; // EAN-13
   else if (/^\d{14}$/.test(s) && gtinOk(s)) f = { '01': s };
-  else { const r = gs1Walk(s.replace(/^\x1d+/, ''), 0, '', false, 0); if (r && r.n) f = r.f; }
+  else { const r = gs1Walk(s); if (r && r.n) f = r.f; }
   if (!f) return null;
   const g = { gtin: f['01'] || f['02'] || '', lot: f['10'] || '', exp: f['17'] ? gs1Date(f['17']) : '', prod: f['11'] ? gs1Date(f['11']) : '', serial: f['21'] || '', raw: String(raw), f };
   if (!g.gtin && !g.lot && !g.exp) return null;
@@ -1659,7 +1679,8 @@ function scanBox(id, handler, ph) {
   return '<div class="scanbar"><input id="' + id + '" autocomplete="off" placeholder="' + esc(ph || '🔫 คลิกช่องนี้แล้วยิงบาร์โค้ด (หรือพิมพ์/วางรหัส แล้วกด Enter)') + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();' + handler + '(this.value)}"><button onclick="' + handler + '($(\'' + id + '\').value)">✔️ อ่าน</button><button onclick="camScan(\'' + handler + '\')">📷 กล้อง</button></div>';
 }
 function gsChips(g) {
-  const ab = gtinAb(g.gtin);
+  const ab = scanAb(g);
+  if (g.abId) return '<span class="b ' + (ab ? 'ok' : 'bad') + '">' + (ab ? '🏷️ ' + esc(ab.name) : 'ไม่พบรหัส Antibody ' + esc(g.abId) + ' ในทะเบียน') + '</span>' + (g.lot ? '<span class="b blue">Lot ' + esc(g.lot) + '</span>' : '') + (g.exp ? '<span class="b ' + (g.exp < todayISO() ? 'bad' : 'info') + '">EXP ' + fmtD(g.exp) + (g.exp < todayISO() ? ' (หมดอายุแล้ว)' : '') + '</span>' : '');
   return (g.gtin ? '<span class="b ' + (ab ? 'ok' : 'warn') + '">GTIN ' + esc(g.gtin) + (ab ? ' → ' + esc(ab.name) : ' · ยังไม่รู้จัก') + '</span>' : '') +
     (g.lot ? '<span class="b blue">Lot ' + esc(g.lot) + '</span>' : '<span class="b warn">ไม่พบ Lot</span>') +
     (g.exp ? '<span class="b ' + (g.exp < todayISO() ? 'bad' : 'info') + '">EXP ' + fmtD(g.exp) + (g.exp < todayISO() ? ' (หมดอายุแล้ว)' : '') + '</span>' : '<span class="b warn">ไม่พบวันหมดอายุ</span>') +
@@ -1693,12 +1714,13 @@ function recvScanBar() {
 }
 function recvScan(raw) {
   raw = String(raw || '').trim(); if (!raw) return;
-  const g = parseGS1(raw), el = $('recv_scan'), out = $('recv_scanres');
+  let g = parseGS1(raw); const el = $('recv_scan'), out = $('recv_scanres');
+  if (!g) { const bt = db.bottles.find(b => b.id.toUpperCase() === raw.toUpperCase()); if (bt) g = { gtin: bt.gtin || '', abId: bt.abId, lot: bt.lot, exp: bt.exp, prod: '', serial: '', raw, f: {} }; } // สติกเกอร์ขวด BT-xxxx → รับเข้าขวดใหม่ Lot เดียวกัน
   if (!g) { out.innerHTML = '<span class="b warn">อ่านเป็นรหัส GS1 ไม่ได้</span> <span class="mut">ข้อความที่อ่านได้: ' + esc(raw) + ' — กรอก Lot / วันหมดอายุเอง</span>'; if (el) el.select(); return; }
   applyScanToRecv(g); if (el) { el.value = ''; }
 }
 function applyScanToRecv(g) {
-  const key = (g.gtin || '') + '|' + lotKey(g.lot);
+  const key = (g.gtin || g.abId || '') + '|' + lotKey(g.lot);
   if (window._recvLastKey === key && g.lot && $('f_lot').value.trim() === g.lot) {
     $('f_qty').value = (parseInt($('f_qty').value) || 1) + 1; toast('➕ ขวดที่ ' + $('f_qty').value + ' (Lot ' + g.lot + ')');
     $('recv_scanres').innerHTML = gsChips(g) + ' <b>จำนวน ' + $('f_qty').value + ' ขวด</b>'; return;
@@ -1707,7 +1729,7 @@ function applyScanToRecv(g) {
   if (g.lot) $('f_lot').value = g.lot;
   if (g.exp) $('f_exp').value = g.exp;
   $('f_qty').value = 1;
-  const ab = gtinAb(g.gtin);
+  const ab = scanAb(g);
   if (ab) {
     $('f_abName').value = ab.name;
     const last = db.bottles.filter(b => b.abId === ab.id).sort((x, y) => (x.received || '').localeCompare(y.received || '')).pop() || {};
@@ -1729,7 +1751,7 @@ function scanOpen() {
 function scanFind(raw) {
   raw = String(raw || '').trim(); if (!raw) return;
   if (!$('g_scanres')) { scanOpen(); setTimeout(() => scanFind(raw), 80); return; }
-  const g = parseGS1(raw), lot = g ? g.lot : raw, ab = g ? gtinAb(g.gtin) : null;
+  const g = parseGS1(raw), lot = g ? g.lot : raw, ab = g ? scanAb(g) : null;
   let bs = db.bottles.filter(b => (lot && lotKey(b.lot) === lotKey(lot)) || b.id.toUpperCase() === raw.toUpperCase());
   if (ab && bs.some(b => b.abId === ab.id)) bs = bs.filter(b => b.abId === ab.id);
   if (!bs.length && ab) bs = db.bottles.filter(b => b.abId === ab.id && live(b));
@@ -1750,6 +1772,87 @@ function scanFind(raw) {
 }
 function scanToRecv() { window._recvScan = window._lastScan; window._recvLastKey = ''; closeModal(); go('reg', 'recv'); }
 function useFor(bid) { const b = btOf(bid); closeModal(); go('use'); setTimeout(() => { const s = $('u_ab'); if (!s) return; s.value = b.abId; uAbChange(); const t = $('u_bt'); if (t) { t.value = bid; uCalc && uCalc(); } const n = $('u_n'); if (n) n.focus(); }, 60); }
+
+/* ================= V6.1: สร้างบาร์โค้ด / สติกเกอร์ ================= */
+// Code 128 (ชุด B) — อ่านได้ทั้งเครื่องยิง USB และกล้องมือถือ
+const C128 = '212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
+function code128Bits(text) {
+  text = String(text).replace(/[^\x20-\x7e]/g, '');
+  const codes = [104]; for (const ch of text) codes.push(ch.charCodeAt(0) - 32);
+  let sum = 104; for (let i = 1; i < codes.length; i++) sum += codes[i] * i;
+  codes.push(sum % 103, 106);
+  let bits = '';
+  codes.forEach(c => { const w = C128[c]; for (let i = 0; i < w.length; i++) bits += (i % 2 ? '0' : '1').repeat(+w[i]); });
+  return bits;
+}
+function code128Svg(text, hMod) {
+  const bits = code128Bits(text), q = 10, h = hMod || 40; let x = 0, d = '';
+  while (x < bits.length) { if (bits[x] === '1') { let w = 1; while (bits[x + w] === '1') w++; d += 'M' + (x + q) + ' 0h' + w + 'v' + h + 'h-' + w + 'z'; x += w; } else x++; }
+  return '<svg class="bc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (bits.length + 2 * q) + ' ' + h + '" preserveAspectRatio="none" shape-rendering="crispEdges"><path d="' + d + '" fill="#000"/></svg>';
+}
+// รหัสสำหรับ Ab ที่ไม่มี GS1: IHC*<รหัส Ab>*<Lot>*<YYMMDD>
+function ihcCode(abId, lot, exp) { return 'IHC*' + abId + '*' + lot + '*' + (exp ? exp.slice(2, 4) + exp.slice(5, 7) + exp.slice(8, 10) : ''); }
+function parseIHC(s) {
+  const m = /^IHC\*([^*]+)\*([^*]*)\*(\d{6})?$/i.exec(String(s || '').trim()); if (!m) return null;
+  return { gtin: '', abId: m[1], lot: m[2], exp: m[3] ? gs1Date(m[3]) : '', prod: '', serial: '', raw: s, f: {} };
+}
+function scanAb(g) {
+  if (!g) return null;
+  if (g.abId) { const k = g.abId.toUpperCase(); return db.abs.find(a => a.id.toUpperCase() === k) || null; }
+  return gtinAb(g.gtin);
+}
+// พิมพ์สติกเกอร์บนกระดาษ A4 (ตัดแปะ หรือใช้กระดาษสติกเกอร์) — ขนาดตั้งได้ที่ db.settings.labelMM
+function printLabels(title, items, sizeKey, defSize) {
+  if (!items.length) return;
+  const sz = (db.settings[sizeKey || 'labelMM'] || defSize || '50x25').split('x').map(Number), W = sz[0] || 50, H = sz[1] || 25;
+  const css = '@page{size:A4;margin:8mm}body{margin:0;font-family:Sarabun,Tahoma,sans-serif;color:#000}.g{display:flex;flex-wrap:wrap;gap:2mm}' +
+    '.l{width:' + W + 'mm;height:' + H + 'mm;box-sizing:border-box;border:1px dashed #bbb;padding:1.2mm 2mm;overflow:hidden;display:flex;flex-direction:column;page-break-inside:avoid}' +
+    '.t{font-weight:bold;font-size:' + (H < 22 ? 7.5 : 9) + 'pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s{font-size:' + (H < 22 ? 6 : 7) + 'pt;white-space:nowrap;overflow:hidden;line-height:1.15}' +
+    '.bc{display:block;width:100%;flex:1;min-height:6mm;margin-top:.6mm}.c{font-family:monospace;font-size:6.5pt;text-align:center;white-space:nowrap;overflow:hidden}';
+  const html = '<div class="g">' + items.map(it => '<div class="l"><div class="t">' + esc(it.title) + '</div>' + (it.lines || []).map(x => '<div class="s">' + esc(x) + '</div>').join('') + code128Svg(it.code) + '<div class="c">' + esc(it.code) + '</div></div>').join('') + '</div>';
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  const d = f.contentWindow.document; d.open();
+  d.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + css + '</style></head><body>' + html + '</body></html>'); d.close();
+  setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 3000); }, 350);
+  log('พิมพ์สติกเกอร์', title + ' (' + items.length + ' ดวง)');
+}
+// 1) สติกเกอร์ติดขวด — บาร์โค้ด = รหัสขวด BT-xxxx (สแกนที่ปุ่ม 📷 ด้านบนเพื่อเปิดใช้ / QC / บันทึกใช้ ได้ตรงขวด)
+function bottleLabelItem(b) {
+  return { title: abName(b.abId), lines: ['Lot ' + (b.lot || '-') + ' · EXP ' + (b.exp ? fmtD(b.exp) : '-'), 'รับ ' + (b.received ? fmtD(b.received) : '-') + (b.shelf ? ' · ' + b.shelf : '')], code: b.id };
+}
+function printBottleLabels(ids) {
+  const bs = ids.map(btOf).filter(Boolean); if (!bs.length) return;
+  printLabels('สติกเกอร์ขวด ' + bs.map(b => b.id).join(', '), bs.map(bottleLabelItem));
+}
+function printRecentLabels() {
+  const d = prompt('พิมพ์สติกเกอร์ขวดที่รับเข้าตั้งแต่วันที่ (YYYY-MM-DD)', todayISO()); if (!d) return;
+  const ids = db.bottles.filter(b => b.received && b.received >= d).sort((a, b) => (a.received + a.id).localeCompare(b.received + b.id)).map(b => b.id);
+  if (!ids.length) { alert('ไม่มีขวดที่รับเข้าตั้งแต่ ' + fmtD(d)); return; }
+  printBottleLabels(ids);
+}
+// 2) บาร์โค้ดสำหรับ Ab ที่ไม่มี GS1 — สแกนที่หน้ารับเข้าแล้วเติม ชื่อ / Lot / วันหมดอายุ ให้
+function ihcGenBox() {
+  return '<details class="scanwrap" style="margin-top:10px"><summary><b>🏷️ สร้างบาร์โค้ดสำหรับ Antibody ที่ไม่มี GS1</b> <span class="small mut">— พิมพ์ครั้งเดียว ติดที่กล่อง/ขวด แล้วสแกนรับเข้าได้เลยครั้งต่อไป</span></summary>' +
+    '<div class="grid" style="margin-top:8px"><div class="fld"><label>Antibody *</label><select id="ig_ab">' + abOptions('', '— เลือก Antibody —') + '</select></div>' +
+    '<div class="fld"><label>Lot *</label><input id="ig_lot" autocomplete="off"></div><div class="fld"><label>วันหมดอายุ</label><input type="date" id="ig_exp"></div>' +
+    '<div class="fld"><label>จำนวนดวง</label><input type="number" id="ig_n" min="1" value="1"></div>' +
+    '<div class="fld"><label>ขนาดสติกเกอร์ (มม.)</label><select id="ig_sz" onchange="db.settings.labelMMab=this.value;save()">' + opts([['70x35', '70 × 35 (แนะนำ)'], ['60x30', '60 × 30'], ['80x40', '80 × 40'], ['100x50', '100 × 50']], db.settings.labelMMab || '70x35') + '</select></div></div>' +
+    '<div class="row" style="margin-top:8px"><button onclick="ihcGenFromForm()">⬇️ ใช้ค่าจากฟอร์มรับเข้า</button><button class="pri" onclick="ihcGenPrint()">🖨️ พิมพ์บาร์โค้ด</button></div><div id="ig_prev" style="margin-top:8px;max-width:340px"></div></details>';
+}
+function ihcGenFromForm() {
+  const a = findAb($('f_abName') ? $('f_abName').value : ''); if (a) $('ig_ab').value = a.id;
+  if ($('f_lot')) $('ig_lot').value = $('f_lot').value.trim(); if ($('f_exp')) $('ig_exp').value = $('f_exp').value;
+  if ($('f_qty')) $('ig_n').value = Math.max(1, parseInt($('f_qty').value) || 1);
+}
+function ihcGenPrint() {
+  const id = $('ig_ab').value, lot = $('ig_lot').value.trim(), exp = $('ig_exp').value, n = Math.min(200, Math.max(1, parseInt($('ig_n').value) || 1));
+  if (!id) { alert('เลือก Antibody ก่อน'); return; }
+  if (!lot) { alert('กรอก Lot ก่อน'); return; }
+  if (/[*]/.test(lot) || /[^\x20-\x7e]/.test(lot)) { alert('Lot ต้องเป็นตัวอักษรอังกฤษ/ตัวเลข และห้ามมีเครื่องหมาย *'); return; }
+  const code = ihcCode(id, lot, exp), a = abOf(id);
+  $('ig_prev').innerHTML = code128Svg(code) + '<div class="small mut" style="text-align:center;font-family:monospace">' + esc(code) + '</div>';
+  printLabels('บาร์โค้ด ' + a.name + ' Lot ' + lot, Array.from({ length: n }, () => ({ title: a.name, lines: ['Lot ' + lot + ' · EXP ' + (exp ? fmtD(exp) : '-')], code })), 'labelMMab', '70x35');
+}
 
 /* ================= V6: FORECAST / COST / KPI ================= */
 function bottleTestsFull(b) { const u = ulPerTest(dilOf(b)); return u && b.vol ? Math.floor(b.vol * 1000 / u + 1e-6) : null; }
