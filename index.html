@@ -1598,7 +1598,7 @@ function delUser(i) { const u = db.settings.users[i]; if (!confirm('ลบผู
 /* ================= V6: GS1 BARCODE ================= */
 // AI ความยาวคงที่ (จำนวนหลักของข้อมูล) และ AI ความยาวแปรผัน (ความยาวสูงสุด)
 const GS1_FIX = { '00': 18, '01': 14, '02': 14, '11': 6, '12': 6, '13': 6, '15': 6, '16': 6, '17': 6, '20': 2 };
-const GS1_VAR = { '10': 20, '21': 20, '22': 20, '30': 8, '37': 8, '240': 30, '241': 30, '250': 30, '710': 20, '711': 20, '712': 20, '713': 20, '714': 20, '715': 20 };
+const GS1_VAR = { '10': 20, '21': 20, '22': 20, '30': 8, '37': 8, '240': 30, '241': 30, '250': 30, '710': 20, '711': 20, '712': 20, '713': 20, '714': 20, '715': 20, '90': 30, '91': 90, '92': 90, '93': 90, '94': 90, '95': 90, '96': 90, '97': 90, '98': 90, '99': 90 }; // 90–99 = รหัสภายในบริษัท เช่น Ventana (92) 790-4554
 function gs1Date(v) {
   if (!/^\d{6}$/.test(v)) return '';
   const y = 2000 + +v.slice(0, 2), m = +v.slice(2, 4); let d = +v.slice(4, 6);
@@ -1801,12 +1801,12 @@ function scanAb(g) {
   if (g.abId) { const k = g.abId.toUpperCase(); return db.abs.find(a => a.id.toUpperCase() === k) || null; }
   return gtinAb(g.gtin);
 }
-// พิมพ์สติกเกอร์บนกระดาษ A4 (ตัดแปะ หรือใช้กระดาษสติกเกอร์) — ขนาดตั้งได้ที่ db.settings.labelMM
+// พิมพ์สติกเกอร์ลงม้วนเครื่องพิมพ์สติกเกอร์ 1 ดวงต่อ 1 หน้า (ค่าเริ่มต้น 50×25 มม.) — ขนาดตั้งได้ที่ db.settings.labelMM
 function printLabels(title, items, sizeKey, defSize) {
   if (!items.length) return;
   const sz = (db.settings[sizeKey || 'labelMM'] || defSize || '50x25').split('x').map(Number), W = sz[0] || 50, H = sz[1] || 25;
-  const css = '@page{size:A4;margin:8mm}body{margin:0;font-family:Sarabun,Tahoma,sans-serif;color:#000}.g{display:flex;flex-wrap:wrap;gap:2mm}' +
-    '.l{width:' + W + 'mm;height:' + H + 'mm;box-sizing:border-box;border:1px dashed #bbb;padding:1.2mm 2mm;overflow:hidden;display:flex;flex-direction:column;page-break-inside:avoid}' +
+  const css = '@page{size:' + W + 'mm ' + H + 'mm;margin:0}html,body{margin:0;padding:0;font-family:Sarabun,Tahoma,sans-serif;color:#000}.g{display:block}.l+.l{page-break-before:always;break-before:page}' +
+    '.l{width:' + W + 'mm;height:' + H + 'mm;box-sizing:border-box;padding:1.2mm 2.5mm;overflow:hidden;display:flex;flex-direction:column;page-break-inside:avoid}' +
     '.t{font-weight:bold;font-size:' + (H < 22 ? 7.5 : 9) + 'pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s{font-size:' + (H < 22 ? 6 : 7) + 'pt;white-space:nowrap;overflow:hidden;line-height:1.15}' +
     '.bc{display:block;width:100%;flex:1;min-height:6mm;margin-top:.6mm}.c{font-family:monospace;font-size:6.5pt;text-align:center;white-space:nowrap;overflow:hidden}';
   const html = '<div class="g">' + items.map(it => '<div class="l"><div class="t">' + esc(it.title) + '</div>' + (it.lines || []).map(x => '<div class="s">' + esc(x) + '</div>').join('') + code128Svg(it.code) + '<div class="c">' + esc(it.code) + '</div></div>').join('') + '</div>';
@@ -1836,7 +1836,7 @@ function ihcGenBox() {
     '<div class="grid" style="margin-top:8px"><div class="fld"><label>Antibody *</label><select id="ig_ab">' + abOptions('', '— เลือก Antibody —') + '</select></div>' +
     '<div class="fld"><label>Lot *</label><input id="ig_lot" autocomplete="off"></div><div class="fld"><label>วันหมดอายุ</label><input type="date" id="ig_exp"></div>' +
     '<div class="fld"><label>จำนวนดวง</label><input type="number" id="ig_n" min="1" value="1"></div>' +
-    '<div class="fld"><label>ขนาดสติกเกอร์ (มม.)</label><select id="ig_sz" onchange="db.settings.labelMMab=this.value;save()">' + opts([['70x35', '70 × 35 (แนะนำ)'], ['60x30', '60 × 30'], ['80x40', '80 × 40'], ['100x50', '100 × 50']], db.settings.labelMMab || '70x35') + '</select></div></div>' +
+    '<div class="fld"><label>ขนาดสติกเกอร์ (มม.)</label><select id="ig_sz" onchange="db.settings.labelMMab=this.value;save()">' + opts([['50x25', '50 × 25 (ม้วนเครื่องพิมพ์สติกเกอร์)'], ['60x30', '60 × 30'], ['70x35', '70 × 35'], ['80x40', '80 × 40']], db.settings.labelMMab || '50x25') + '</select></div></div>' +
     '<div class="row" style="margin-top:8px"><button onclick="ihcGenFromForm()">⬇️ ใช้ค่าจากฟอร์มรับเข้า</button><button class="pri" onclick="ihcGenPrint()">🖨️ พิมพ์บาร์โค้ด</button></div><div id="ig_prev" style="margin-top:8px;max-width:340px"></div></details>';
 }
 function ihcGenFromForm() {
@@ -1851,7 +1851,7 @@ function ihcGenPrint() {
   if (/[*]/.test(lot) || /[^\x20-\x7e]/.test(lot)) { alert('Lot ต้องเป็นตัวอักษรอังกฤษ/ตัวเลข และห้ามมีเครื่องหมาย *'); return; }
   const code = ihcCode(id, lot, exp), a = abOf(id);
   $('ig_prev').innerHTML = code128Svg(code) + '<div class="small mut" style="text-align:center;font-family:monospace">' + esc(code) + '</div>';
-  printLabels('บาร์โค้ด ' + a.name + ' Lot ' + lot, Array.from({ length: n }, () => ({ title: a.name, lines: ['Lot ' + lot + ' · EXP ' + (exp ? fmtD(exp) : '-')], code })), 'labelMMab', '70x35');
+  printLabels('บาร์โค้ด ' + a.name + ' Lot ' + lot, Array.from({ length: n }, () => ({ title: a.name, lines: ['Lot ' + lot + ' · EXP ' + (exp ? fmtD(exp) : '-')], code })), 'labelMMab', '50x25');
 }
 
 /* ================= V6: FORECAST / COST / KPI ================= */
