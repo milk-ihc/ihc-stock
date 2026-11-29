@@ -83,9 +83,25 @@ tr:hover td{background:#fafcff}tr.click{cursor:pointer}
 .cblist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px}
 .cbi{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 6px;border-radius:6px;cursor:pointer}.cbi input{width:auto}.cbi.on{background:#e3f2fd;font-weight:600}
 .hscan{background:#fff;color:#0d47a1;border-color:#fff;font-weight:700}.hscan:hover{background:#e3eefc}.scanwrap{border:2px dashed #90b8ea;background:#f4f8fe;border-radius:12px;padding:10px 12px;margin-bottom:14px}.scanbar{display:flex;gap:6px;margin:8px 0 4px}.scanbar input{flex:1;font-size:15px;font-family:ui-monospace,Consolas,monospace}.camwrap{position:fixed;inset:0;background:#000c;z-index:120;display:flex;align-items:center;justify-content:center;padding:12px}.cambox{background:#fff;border-radius:14px;padding:12px;width:min(560px,100%)}.cambox video{width:100%;border-radius:10px;background:#000;margin:8px 0;max-height:60vh;object-fit:cover}
+
+/* 🎤 voice input */
+#vcFab{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;font-size:26px;padding:0;z-index:95;background:var(--pri);color:#fff;border:0;box-shadow:0 4px 16px #0d47a155;cursor:pointer}
+#vcFab:hover{background:var(--pri2)}#vcFab.on{background:#c62828;animation:vcpulse 1.2s infinite}
+@keyframes vcpulse{0%{box-shadow:0 0 0 0 #c6282877}70%{box-shadow:0 0 0 16px #c6282800}100%{box-shadow:0 0 0 0 #c6282800}}
+#vcPanel{position:fixed;right:18px;bottom:86px;width:min(440px,calc(100vw - 36px));max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #0003;padding:10px 12px;z-index:95;font-size:14px}
+#vcPanel .vchd{display:flex;align-items:center;gap:6px;margin-bottom:6px}#vcPanel .vchd .sp{flex:1}
+#vcPanel .vctxt{background:#f4f8fe;border-radius:8px;padding:6px 8px;min-height:22px;margin-bottom:6px}
+#vcPanel #vcRes .b{display:inline-block;margin:2px 3px 2px 0}
+#vcPanel .vcsec{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}#vcPanel .vcsec ul{margin:4px 0;padding-left:18px}
+#vcPanel .vcchips .b{display:inline-block;margin:2px 3px 2px 0}
+.vcok{outline:3px solid #2e7d32!important;background:#e9f7ee!important;transition:background .3s}
+@media print{#vcFab,#vcPanel{display:none!important}}
+#vcPanel .vcq{background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
+#vcPanel .vcq button{font-size:15px;padding:8px 14px}
+#vcPanel .vctime{margin:0 0 6px}#vcPanel .vctime select{width:auto;padding:2px 4px;font-size:12px;display:inline-block}
 </style></head>
 <body>
-<header><div style="font-size:30px">🧪</div><div><h1>ระบบสต็อก Antibody · IHC</h1><div class="sub">ทะเบียน · QC/Dilution · การใช้ (LIS) · อุณหภูมิ · สแกนบาร์โค้ด · คาดการณ์ · ซิงค์หลายเครื่อง · รูปแยกเก็บ — V8.1 · ออกแบบโปรแกรมโดย Phakamas Manop</div></div><div class="sp"></div><div class="clock" id="clock"></div><button class="hscan" onclick="scanOpen()" title="สแกนบาร์โค้ดขวดเพื่อค้นหา / รับเข้า">📷 สแกน</button><div id="cloudchip"></div><div id="userbox" class="row"></div></header>
+<header><div style="font-size:30px">🧪</div><div><h1>ระบบสต็อก Antibody · IHC</h1><div class="sub">ทะเบียน · QC/Dilution · การใช้ (LIS) · อุณหภูมิ · สแกนบาร์โค้ด · คาดการณ์ · ซิงค์หลายเครื่อง · รูปแยกเก็บ — V8.1 · 🎤 สั่งงานด้วยเสียง · ออกแบบโปรแกรมโดย Phakamas Manop</div></div><div class="sp"></div><div class="clock" id="clock"></div><button class="hscan" onclick="scanOpen()" title="สแกนบาร์โค้ดขวดเพื่อค้นหา / รับเข้า">📷 สแกน</button><div id="cloudchip"></div><div id="userbox" class="row"></div></header>
 <div class="shell"><aside id="nav"></aside><main id="main"></main></div>
 <div id="login" class="login hidden"></div>
 <div id="modal" class="modal hidden" onmousedown="window._mdownBackdrop=(event.target===this)" onclick="if(event.target===this&&window._mdownBackdrop)closeModal();window._mdownBackdrop=false"><div class="mbox"><div class="mhead"><b id="mtitle"></b><button onclick="closeModal()">✕</button></div><div id="mbody"></div><div class="mfoot" id="mfoot"></div></div></div>
@@ -2275,5 +2291,581 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { camStop();
 try { history.replaceState({ t: 'dash', d: 0 }, '', '#dash'); } catch (e) { }
 load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
 (function () { let u = ''; try { u = sessionStorage.getItem(SS) || ''; } catch (e) { } if (u && db.settings.users.some(x => x.name === u)) { CUR = u; renderUser(); render(); } else { render(); showLogin(); } })();
+</script>
+<script>
+/* ================= 🎤 VOICE — พูดสั่งงาน / กรอกข้อมูลด้วยเสียงภาษาไทย (ทุกหน้า) ================= */
+(function () {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ANDROID = /Android/i.test(navigator.userAgent);
+  /* ----- ความเป็นส่วนตัว: ค่าเริ่มต้น = ประมวลผลเสียงในเครื่องเท่านั้น (ไม่ส่งเสียงไป Google) ----- */
+  const cloudOK = () => { try { return localStorage.getItem('vcCloud') === '1'; } catch (e) { return false; } };
+  const LOCAL_API = !!(SR && typeof SR.available === 'function');
+  let localReady = null; // null=ยังไม่ตรวจ, 'available' | 'downloadable' | 'downloading' | 'unavailable'
+  async function checkLocal() { if (!LOCAL_API) return localReady = 'unavailable'; try { localReady = await SR.available({ langs: ['th-TH'], processLocally: true }); } catch (e) { localReady = 'unavailable'; } return localReady; }
+  function makeRec() { const r = new SR(); r.lang = 'th-TH'; if (localReady === 'available') { try { r.processLocally = true; } catch (e) { } } return r; }
+  window.vcInstallTh = async function () { stat('⬇️ กำลังดาวน์โหลดชุดภาษาไทยสำหรับฟังเสียงในเครื่อง… (ครั้งเดียว)'); let ok = false; try { ok = await SR.install({ langs: ['th-TH'], processLocally: true }); } catch (e) { } await checkLocal(); if (ok && localReady === 'available') { stat('✅ พร้อมใช้ — ฟังเสียงในเครื่อง ไม่ส่งเสียงออกไป'); $('vcRes').innerHTML = '<span class="b ok">🔒 ติดตั้งชุดภาษาไทยแล้ว กด 🎤 เพื่อเริ่มพูด</span>'; } else { stat('⚠️ ดาวน์โหลดไม่สำเร็จ'); privacyHelp(); } };
+  window.vcCloudToggle = function (on) { try { localStorage.setItem('vcCloud', on ? '1' : '0'); } catch (e) { } pickVoice(); privBadge(); if (helpOpen) showHelp(); if (on === false) stat('🔒 ตั้งเป็นโหมดในเครื่องเท่านั้นแล้ว'); };
+  function privBadge() { const b = $('vcPriv'); if (!b) return; const loc = localReady === 'available'; b.textContent = loc ? '🔒 ในเครื่อง' : cloudOK() ? '☁️ ส่ง Google' : '🔒 ปิดส่งออก'; b.title = loc ? 'ประมวลผลเสียงในเครื่อง ไม่ส่งเสียงออกไป' : cloudOK() ? 'อนุญาตให้ส่งเสียงไปแปลงที่ Google' : 'ไม่อนุญาตให้ส่งเสียงออกนอกเครื่อง'; b.className = 'b ' + (loc || !cloudOK() ? 'ok' : 'warn'); }
+  function privacyHelp() {
+    const dl = localReady === 'downloadable' || localReady === 'downloading';
+    $('vcRes').innerHTML = '<div class="alert warn small" style="margin:6px 0">🔒 <b>ตั้งค่าให้ไม่ส่งเสียงออกนอกเครื่อง</b><br>' +
+      (dl ? 'ต้องดาวน์โหลด <b>ชุดภาษาไทยสำหรับฟังเสียงในเครื่อง</b> ก่อน 1 ครั้ง (หลังจากนั้นใช้ได้แม้ไม่มีอินเทอร์เน็ต)<div class="row" style="margin-top:6px"><button type="button" class="pri" onclick="vcInstallTh()">⬇️ ดาวน์โหลดชุดภาษาไทย</button></div>'
+        : 'เบราว์เซอร์/เครื่องนี้ยังฟังเสียงภาษาไทยแบบในเครื่องไม่ได้ ' + (LOCAL_API ? '(ยังไม่มีชุดภาษาไทยให้ดาวน์โหลด)' : '(ต้องใช้ Google Chrome รุ่นใหม่บนคอมพิวเตอร์ Windows / Mac — อัปเดต Chrome แล้วลองใหม่)') +
+          '<br>ถ้าต้องการใช้เสียงต่อ ต้องยอมให้ส่งเสียงไปแปลงที่ Google:<div class="row" style="margin-top:6px"><button type="button" onclick="vcCloudToggle(true);vcStart()">☁️ ยอมส่งเสียงไป Google</button></div>') + '</div>';
+  }
+  let abHow = null, lastEl = null, rec = null, listening = false, target = null, segCount = 0, gotFinal = false, interimTxt = '', helpOpen = false, hideT = null;
+
+  /* ---------- UI ---------- */
+  function ui() {
+    if ($('vcFab')) return;
+    const b = document.createElement('button'); b.id = 'vcFab'; b.type = 'button'; b.title = 'พูดสั่งงาน / กรอกข้อมูลด้วยเสียง (Ctrl+M)'; b.textContent = '🎤';
+    b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', vcToggle);
+    const p = document.createElement('div'); p.id = 'vcPanel'; p.className = 'hidden';
+    p.innerHTML = '<div class="vchd"><b id="vcStat">🎤 พูดได้เลย</b><span class="sp"></span><span id="vcPriv" class="b ok" style="font-size:11px">🔒</span><button type="button" class="sm" id="vcTtsBtn" onclick="vcTtsToggle()">🔊</button><button type="button" class="sm" id="vcHelpBtn">❓ วิธีพูด</button><button type="button" class="sm" id="vcClose">✕</button></div><div id="vcTxt" class="vctxt"></div><div id="vcTime" class="small mut vctime"></div><div id="vcAsk"></div><div id="vcRes" class="small"></div><div id="vcHelp" class="hidden small"></div>';
+    document.body.appendChild(p); document.body.appendChild(b);
+    p.addEventListener('mousedown', e => { if (e.target.tagName === 'BUTTON') e.preventDefault(); });
+    $('vcClose').onclick = () => { if (askFin) askFin(null); if (TTS) speechSynthesis.cancel(); vcStop(); p.classList.add('hidden'); helpOpen = false; };
+    $('vcHelpBtn').onclick = () => { helpOpen = !helpOpen; showHelp(); }; ttsBtn(); privBadge(); timeRow();
+  }
+  function panel(show) { ui(); clearTimeout(hideT); $('vcPanel').classList.toggle('hidden', !show); }
+  function stat(t) { ui(); $('vcStat').textContent = t; }
+  function autoHide() { clearTimeout(hideT); hideT = setTimeout(() => { if (!listening && !helpOpen) $('vcPanel').classList.add('hidden'); }, 9000); }
+
+  window.vcToggle = function () { if (askFin) { askFin(null); return; } if (TTS) speechSynthesis.cancel(); listening ? vcStop() : vcStart(); };
+  window.vcStop = function () { if (rec) try { rec.stop(); } catch (e) { } };
+  window.vcStart = function () {
+    ui(); panel(true); $('vcRes').innerHTML = ''; $('vcTxt').textContent = '';
+    if (!SR) { stat('⚠️ เบราว์เซอร์นี้ไม่รองรับการพูด'); $('vcRes').innerHTML = 'ใช้ <b>Google Chrome</b> หรือ <b>Microsoft Edge</b> (คอมพิวเตอร์ / Android) หรือ Safari บน iPhone/iPad'; return; }
+    const ae = document.activeElement; target = ae && isField(ae) && vis(ae) && !ae.closest('.scanbar') ? ae : null;
+    if (localReady !== 'available') { checkLocal().then(st => { privBadge(); if (st === 'available' || cloudOK()) startRec(); else { stat('🔒 ยังไม่ได้เริ่มฟัง'); privacyHelp(); } }); return; }
+    startRec();
+  };
+  function startRec() {
+    rec = makeRec(); rec.interimResults = true; rec.continuous = !ANDROID; rec.maxAlternatives = 1;
+    segCount = 0; gotFinal = false; interimTxt = '';
+    rec.onstart = () => { listening = true; armSilence(); const mx = maxSec(); maxT = setTimeout(() => { if (listening) { autoOff = 'เปิดครบ ' + secTxt(mx); vcStop(); } }, mx * 1000); $('vcFab').classList.add('on'); stat(target ? '🎤 กำลังฟัง… (กรอกช่อง "' + cleanLabel(labelOf(target)) + '")' : '🎤 กำลังฟัง… พูดชื่อช่องตามด้วยค่า'); if (helpOpen) showHelp(); };
+    rec.onresult = ev => {
+      armSilence(); let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const r = ev.results[i], t = r[0].transcript;
+        if (r.isFinal) { gotFinal = true; interim = ''; handle(t); } else interim += t;
+      }
+      interimTxt = interim; if (interim) $('vcTxt').innerHTML = '<span class="mut">' + esc(interim) + '…</span>';
+    };
+    rec.onerror = e => {
+      const m = { 'not-allowed': '⚠️ ไม่ได้รับอนุญาตใช้ไมโครโฟน — กดอนุญาตไมค์ที่แถบที่อยู่ (ต้องเปิดผ่าน https หรือ localhost)', 'service-not-allowed': '🔒 ยังฟังเสียงในเครื่องไม่ได้ — ต้องดาวน์โหลดชุดภาษาไทยก่อน', 'network': '⚠️ ต้องต่ออินเทอร์เน็ต — Chrome ส่งเสียงไปแปลงเป็นข้อความที่เซิร์ฟเวอร์', 'no-speech': '🤫 ไม่ได้ยินเสียง ลองกด 🎤 แล้วพูดใหม่', 'audio-capture': '⚠️ ไม่พบไมโครโฟน' }[e.error];
+      if (m) stat(m); if (e.error === 'service-not-allowed') { localReady = null; checkLocal().then(privacyHelp); }
+    };
+    rec.onend = () => { listening = false; clearTimeout(silT); clearTimeout(maxT); $('vcFab').classList.remove('on'); if (autoOff) { const why = autoOff; autoOff = ''; setTimeout(() => stat('⏹️ ปิดไมค์อัตโนมัติแล้ว (' + why + ')'), 0); } if (!gotFinal && interimTxt) handle(interimTxt); if (/กำลังฟัง/.test($('vcStat').textContent)) stat(segCount ? '✔️ เสร็จแล้ว — กด 🎤 เพื่อพูดต่อ' : '🎤 หยุดฟังแล้ว'); autoHide(); };
+    try { rec.start(); } catch (e) { stat('⚠️ เริ่มฟังไม่ได้: ' + e.message); }
+  }
+  let silT = null, maxT = null, autoOff = '';
+  const getNum = (k, d) => { try { const v = +localStorage.getItem(k); return v > 0 ? v : d; } catch (e) { return d; } };
+  const silSec = () => getNum('vcSil', 10), maxSec = () => getNum('vcMax', 60);
+  const secTxt = n => n >= 60 ? (n / 60) + ' นาที' : n + ' วินาที';
+  window.vcSetTime = function (k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { } if (listening) armSilence(); timeRow(); if (helpOpen) showHelp(); };
+  function timeRow() {
+    const el = $('vcTime'); if (!el) return; const o = (arr, cur) => arr.map(n => '<option value="' + n + '"' + (n === cur ? ' selected' : '') + '>' + secTxt(n) + '</option>').join('');
+    el.innerHTML = '⏱️ ปิดไมค์เมื่อเงียบ <select onchange="vcSetTime(\'vcSil\',this.value)">' + o([5, 10, 15, 20, 30, 45, 60], silSec()) + '</select> · เปิดนานสุด <select onchange="vcSetTime(\'vcMax\',this.value)">' + o([30, 60, 120, 180, 300, 600], maxSec()) + '</select>';
+  }
+  function armSilence() { clearTimeout(silT); const n = silSec(); silT = setTimeout(() => { if (listening) { autoOff = 'เงียบ ' + secTxt(n); vcStop(); } }, n * 1000); }
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); vcToggle(); } });
+
+  /* ---------- ข้อความ: ตัวเลขไทย / ตัวอักษรอังกฤษที่อ่านเป็นไทย ---------- */
+  const DIG = { 'ศูนย์': 0, 'หนึ่ง': 1, 'เอ็ด': 1, 'สอง': 2, 'ยี่': 2, 'สาม': 3, 'สี่': 4, 'ห้า': 5, 'หก': 6, 'เจ็ด': 7, 'แปด': 8, 'เก้า': 9 };
+  const MUL = { 'สิบ': 10, 'ร้อย': 100, 'พัน': 1000, 'หมื่น': 10000, 'แสน': 100000, 'ล้าน': 1000000 };
+  const NUMRE = /(?:(?:ศูนย์|หนึ่ง|เอ็ด|สอง|ยี่(?=สิบ)|สาม|สี่|ห้า(?!ม)|หก|เจ็ด|แปด|เก้า(?!อี้)|สิบ|ร้อย|พัน(?!ธ)|หมื่น|แสน|ล้าน|จุด)\s*)+/g;
+  function wordsToNum(run) {
+    const toks = run.match(/ศูนย์|หนึ่ง|เอ็ด|สอง|ยี่|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ|ร้อย|พัน|หมื่น|แสน|ล้าน|จุด/g) || [];
+    if (!toks.some(t => t in DIG || t === 'สิบ')) return null; // เช่น "เรียบร้อย"
+    const di = toks.indexOf('จุด'); const ip = di >= 0 ? toks.slice(0, di) : toks, fp = di >= 0 ? toks.slice(di + 1).filter(t => t in DIG) : [];
+    if (di >= 0 && !ip.length) return null;
+    let s;
+    if (!ip.some(t => t in MUL)) s = ip.map(t => DIG[t]).join(''); // อ่านทีละตัว เช่น หนึ่งสองสาม = 123
+    else { let tot = 0, cur = 0; ip.forEach(t => { if (t in DIG) cur = DIG[t]; else if (t === 'ล้าน') { tot = (tot + cur) * 1e6; cur = 0; } else { tot += (cur || 1) * MUL[t]; cur = 0; } }); s = String(tot + cur); }
+    return fp.length ? s + '.' + fp.map(t => DIG[t]).join('') : s;
+  }
+  function normNum(s) {
+    s = String(s || '').replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c));
+    s = s.replace(NUMRE, m => { const n = wordsToNum(m); return n == null ? m : ' ' + n + ' '; });
+    s = s.replace(/(\d)\s+จุด\s+(\d)/g, '$1.$2').replace(/(\d)\s*,\s*(\d{3})(?!\d)/g, '$1$2');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  const LET = [['ดับเบิ้ลยู', 'W'], ['ดับเบิลยู', 'W'], ['ดับบลิว', 'W'], ['เอ็กซ์', 'X'], ['เอ๊กซ์', 'X'], ['เอกซ์', 'X'], ['เอ็ม', 'M'], ['เอ็น', 'N'], ['เอ็ฟ', 'F'], ['เอฟ', 'F'], ['เอช', 'H'], ['เอส', 'S'], ['แอล', 'L'], ['เอล', 'L'], ['อาร์', 'R'], ['คิว', 'Q'], ['แซด', 'Z'], ['วาย', 'Y'], ['ซี', 'C'], ['ดี', 'D'], ['บี', 'B'], ['อี', 'E'], ['จี', 'G'], ['เจ', 'J'], ['เค', 'K'], ['โอ', 'O'], ['พี', 'P'], ['ที', 'T'], ['ยู', 'U'], ['วี', 'V'], ['ไอ', 'I'], ['เอ', 'A']];
+  function translit(s) { s = normNum(s); LET.forEach(([th, en]) => { s = s.split(th).join(en); }); return s; }
+  function codeVal(s) { // Lot / Clone / SN / รหัส → ตัวพิมพ์ใหญ่ ติดกัน
+    s = translit(s).replace(/^(เลข(ที่)?|หมายเลข|คือ)\s*/, '').replace(/\s*(ขีด|แดช)\s*/g, '-').replace(/\s*(ทับ|สแลช)\s*/g, '/');
+    return /[ก-๙]/.test(s) ? s.trim() : s.replace(/\s+/g, '').toUpperCase();
+  }
+  function dilVal(s) {
+    s = normNum(s).replace(/อาร์\s*ที\s*ยู|rtu|พร้อมใช้/i, 'RTU');
+    if (/RTU/.test(s)) return 'RTU';
+    const m = s.match(/(\d+)\s*(?:ต่อ|:|\/|by|บาย)\s*(\d[\d.]*)/i); if (m) return m[1] + ':' + m[2];
+    const n = s.match(/^\s*(\d+)\s*$/); return n ? '1:' + n[1] : s;
+  }
+  const lc = s => String(s || '').toLowerCase();
+  const compact = s => lc(s).replace(/\s+/g, '');
+
+  /* ---------- ค้นหา Antibody จากชื่อที่พูด ---------- */
+  const SPOKEN = [['ไซโตเคราติน', 'cytokeratin'], ['ไซโทเคราติน', 'cytokeratin'], ['ไวเมนติน', 'vimentin'], ['แอคติน', 'actin'], ['แอกติน', 'actin'], ['เดสมิน', 'desmin'], ['ไมโอจีนิน', 'myogenin'], ['ซินแนปโตฟิซิน', 'synaptophysin'], ['ซินแนปโทฟิซิน', 'synaptophysin'], ['ไซแนปโตฟิซิน', 'synaptophysin'], ['โครโมกรานิน', 'chromogranin'], ['แคลรีตินิน', 'calretinin'], ['แคลเรตินิน', 'calretinin'], ['อินฮิบิน', 'inhibin'], ['ไซคลิน', 'cyclin'], ['แคดเฮอริน', 'cadherin'], ['เฮอร์', 'her'], ['ทู', '2'], ['พีแพน', 'pan'], ['แพน', 'pan'], ['แคลเดสมอน', 'caldesmon'], ['ไกลโคฟอริน', 'glycophorin'], ['ไทโรโกลบูลิน', 'thyroglobulin'], ['แกรนไซม์', 'granzyme'], ['โพโดพลานิน', 'podoplanin'], ['เมลาน', 'melan'], ['ไมโอดี', 'myod'], ['ไมโอโกลบิน', 'myoglobin'], ['อาร์จิเนส', 'arginase'], ['คาเทนิน', 'catenin'], ['เบต้า', 'beta'], ['เบตา', 'beta'], ['แฟคเตอร์', 'factor'], ['เฮปพาร์', 'heppar'], ['แนปซิน', 'napsin'], ['ไกลพิแคน', 'glypican'], ['ซอกซ์', 'sox'], ['ซ็อกซ์', 'sox'], ['ซินแนปโต', 'synapto'], ['มัม', 'mum'], ['บีซีแอล', 'bcl'], ['ไคหกสิบเจ็ด', 'ki67'], ['คีหกสิบเจ็ด', 'ki67'], ['แอนติ', '']];
+  function abKeys(s) {
+    let t = lc(s); SPOKEN.forEach(([th, en]) => { t = t.split(th).join(en); });
+    return [...new Set([s, translit(s), translit(t), t].filter(x => !/[ก-๙]/.test(x)).map(x => IHCParser.key(x)).filter(Boolean))]; // ข้ามคำที่ยังมีภาษาไทยปน (กันจับผิดตัว)
+  }
+  function lev(a, b) { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+  function findAbVoice(s) {
+    abHow = null; if (!s || !String(s).trim()) return null;
+    const ex = typeof findAb === 'function' ? findAb(s) : null; if (ex) { abHow = 'exact'; return ex; }
+    const M = db.settings.voiceAlias || {};
+    for (const k of [compact(normNum(s))].concat(abKeys(s))) { const a = M[k] && db.abs.find(x => x.id === M[k]); if (a) { abHow = 'alias'; return a; } }
+    const ks = abKeys(s); let best = null, bd = 1e9;
+    for (const a of db.abs) {
+      const ak = a.key || IHCParser.key(a.name), nk = IHCParser.key(a.name);
+      for (const k of ks) {
+        if (k === ak || k === nk) { abHow = 'exact'; return a; }
+        const dg = x => x.replace(/\D/g, ''); if (dg(k) !== dg(ak) && dg(k) !== dg(nk)) continue; // ตัวเลขต้องตรงกันเป๊ะ (CD99 ≠ CD999)
+        const d = Math.min(lev(k, ak), lev(k, nk)); const lim = Math.max(1, Math.floor(Math.max(k.length, ak.length) * 0.25));
+        if (d <= lim && d < bd) { bd = d; best = a; }
+      }
+    }
+    if (best) abHow = 'fuzzy';
+    return best;
+  }
+  function personVal(s) {
+    s = String(s).trim(); const ppl = (db.settings.people || []).concat((db.settings.users || []).map(u => u.name));
+    const c = compact(s); if (!c) return s;
+    return ppl.find(p => compact(p) === c) || ppl.find(p => compact(p).startsWith(c) || compact(p).includes(c)) || s;
+  }
+
+  /* ---------- วันที่ / เวลา / ตัวเลข ---------- */
+  const MON = [['มกรา', 1], ['ม.ค', 1], ['กุมภา', 2], ['ก.พ', 2], ['มีนา', 3], ['มี.ค', 3], ['เมษา', 4], ['เม.ย', 4], ['พฤษภา', 5], ['พ.ค', 5], ['มิถุนา', 6], ['มิ.ย', 6], ['กรกฎา', 7], ['กรกฏา', 7], ['ก.ค', 7], ['สิงหา', 8], ['ส.ค', 8], ['กันยา', 9], ['ก.ย', 9], ['ตุลา', 10], ['ต.ค', 10], ['พฤศจิกา', 11], ['พ.ย', 11], ['ธันวา', 12], ['ธ.ค', 12],
+    ['january', 1], ['february', 2], ['march', 3], ['april', 4], ['may', 5], ['june', 6], ['july', 7], ['august', 8], ['september', 9], ['october', 10], ['november', 11], ['december', 12], ['jan', 1], ['feb', 2], ['mar', 3], ['apr', 4], ['jun', 6], ['jul', 7], ['aug', 8], ['sep', 9], ['oct', 10], ['nov', 11], ['dec', 12]];
+  const pad = n => String(n).padStart(2, '0');
+  function yr(y) { y = +y; if (y > 2400) return y - 543; if (y >= 1900) return y; if (y >= 40 && y < 100) return 2500 + y - 543; if (y < 40) return 2000 + y; return y; }
+  function iso(y, m, d) { if (!(m >= 1 && m <= 12)) return ''; const last = new Date(y, m, 0).getDate(); if (d == null) d = last; if (!(d >= 1 && d <= last)) return ''; return y + '-' + pad(m) + '-' + pad(d); }
+  function dateVal(s) {
+    const t0 = todayISO(); s = normNum(s).toLowerCase().replace(/(พ\.?ศ\.?|ค\.?ศ\.?|ปี|วันที่|เดือน|คม|ยน|พันธ์)/g, ' ');
+    if (/วันนี้/.test(s)) return t0; if (/พรุ่งนี้/.test(s)) return addDays(t0, 1); if (/เมื่อวาน/.test(s)) return addDays(t0, -1);
+    let m = s.match(/(\d{4})\s*[-\/.]\s*(\d{1,2})\s*[-\/.]\s*(\d{1,2})/); if (m) return iso(yr(m[1]), +m[2], +m[3]);
+    let mon = 0, mi = -1; for (const [k, v] of MON) { const i = s.indexOf(k); if (i >= 0) { mon = v; mi = i; break; } }
+    if (mon) {
+      const before = s.slice(0, mi).match(/(\d{1,2})\s*$/), after = s.slice(mi).match(/(\d{2,4})/);
+      const cy = +t0.slice(0, 4); return iso(after ? yr(after[1]) : cy, mon, before ? +before[1] : null);
+    }
+    m = s.match(/(\d{1,2})\s*[-\/. ]\s*(\d{1,2})\s*[-\/. ]\s*(\d{2,4})/); if (m) return iso(yr(m[3]), +m[2], +m[1]);
+    m = s.match(/^\s*(\d{1,2})\s*[-\/. ]\s*(\d{2,4})\s*$/); if (m) return iso(yr(m[2]), +m[1], null); // 12/2027 → สิ้นเดือน
+    return '';
+  }
+  function timeVal(s) {
+    s = normNum(s); let h = null, mm = 0, m;
+    if ((m = s.match(/(\d{1,2})\s*[:.]\s*(\d{2})/))) { h = +m[1]; mm = +m[2]; }
+    else if (/เที่ยงคืน/.test(s)) h = 0;
+    else if (/เที่ยง/.test(s)) h = 12;
+    else if ((m = s.match(/บ่าย\s*(\d{1,2})?/))) h = 12 + (m[1] ? +m[1] : 1);
+    else if ((m = s.match(/(\d{1,2})\s*ทุ่ม/))) h = 18 + +m[1];
+    else if (/ทุ่ม/.test(s)) h = 19;
+    else if ((m = s.match(/ตี\s*(\d{1,2})/))) h = +m[1];
+    else if ((m = s.match(/(\d{1,2})\s*โมง/))) { h = +m[1]; if (/เย็น/.test(s) && h < 7) h += 12; }
+    else if ((m = s.match(/(\d{1,2})\s*(นาฬิกา|น\.)/))) h = +m[1];
+    else if ((m = s.match(/^\s*(\d{1,2})\s+(\d{1,2})\s*$/))) { h = +m[1]; mm = +m[2]; }
+    else if ((m = s.match(/^\s*(\d{1,2})\s*$/))) h = +m[1];
+    if (h == null) return '';
+    if ((m = s.match(/(\d{1,2})\s*นาที/))) mm = +m[1]; else if (/ครึ่ง/.test(s)) mm = 30;
+    else if ((m = s.match(/(?:โมง|นาฬิกา|ทุ่ม)\s*(?:เช้า|เย็น)?\s*(\d{1,2})/))) mm = +m[1];
+    return h < 24 && mm < 60 ? pad(h) + ':' + pad(mm) : '';
+  }
+  function numVal(s, label) {
+    s = normNum(s); const m = s.match(/(-?\d+(?:\.\d+)?)/); if (!m) return '';
+    let v = parseFloat(m[1]);
+    if (/(ติด\s*)?ลบ\s*$/.test(s.slice(0, m.index)) && v > 0) v = -v;
+    if (/\(ml\)|ปริมาตร/i.test(label) && /ไมโคร|µ|ul\b|ไมครอน/i.test(s)) v = v / 1000;
+    return String(Math.round(v * 1e6) / 1e6);
+  }
+
+  /* ---------- ช่องกรอกในหน้าปัจจุบัน ---------- */
+  function vis(el) { if (!el || el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false; const d = el.closest('details'); if (d && !d.open && !el.closest('summary')) return false; return el.checkVisibility ? el.checkVisibility() : true; }
+  function isField(el) { return el && el.matches && el.matches('input,select,textarea') && !/^(file|checkbox|radio|password|button|submit|hidden|range|color)$/i.test(el.type) && !el.closest('#vcPanel'); }
+  function scope() { const lg = $('login'); if (lg && !lg.classList.contains('hidden')) return lg; const md = $('modal'); if (md && !md.classList.contains('hidden')) return md; return $('main'); }
+  function labelOf(el) {
+    const f = el.closest('.fld'); if (f) { const l = f.querySelector('label'); if (l && l.textContent.trim()) return l.textContent; }
+    const tb = el.closest('.tbox'); if (tb) { const h = tb.querySelector('h4'); if (h) return h.textContent + (/^ta_/.test(el.id) ? ' การแก้ไข' : ''); }
+    return el.getAttribute('aria-label') || el.title || el.placeholder || '';
+  }
+  function cleanLabel(l) { return String(l).replace(/\(.*?\)/g, ' ').replace(/[*:↺]/g, ' ').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}️]/gu, ' ').replace(/ใช้ชื่อเริ่มต้น/, '').replace(/\s+/g, ' ').trim(); }
+  const SYN = [
+    [/^lot|lot \*?$|\/ lot/i, ['ล็อต', 'ลอต', 'ล็อท', 'ลอท', 'ล๊อต', 'lot']],
+    [/หมดอายุ/, ['วันหมดอายุ', 'หมดอายุ', 'เอ็กซ์ไพร์', 'exp']],
+    [/ปริมาตรขวด/, ['ปริมาตรขวด', 'ปริมาตร', 'ปริมาณ', 'ขนาดขวด', 'วอลลุ่ม']], [/คงเหลือ/, ['ปริมาตรคงเหลือ', 'คงเหลือ', 'เหลือ']],
+    [/จำนวนขวด/, ['จำนวนขวด', 'จำนวน']], [/จำนวน tests/i, ['จำนวนเทสต์', 'จำนวนเทส', 'จำนวนสไลด์', 'จำนวน', 'ใช้ไป']], [/จำนวนดวง/, ['จำนวนดวง', 'จำนวน']],
+    [/บริษัท/, ['บริษัท', 'ผู้ขาย', 'ซัพพลายเออร์']], [/ราคา/, ['ราคา']],
+    [/^ที่เก็บ/, ['ที่เก็บ', 'เก็บที่', 'เก็บไว้ที่', '+ชั้น', '+ตู้']],
+    [/วันที่รับ/, ['วันที่รับเข้า', 'วันที่รับ', 'วันรับ']], [/วันที่เปิด/, ['วันที่เปิดใช้', 'วันเปิดใช้', 'เปิดใช้วันที่']],
+    [/ผู้รับเข้า/, ['ผู้รับเข้า', 'ผู้รับ', 'รับโดย', 'คนรับ']], [/ผู้บันทึก/, ['ผู้บันทึก', 'บันทึกโดย', 'คนบันทึก']],
+    [/ผู้ทดสอบ/, ['ผู้ทดสอบ', 'ทดสอบโดย', 'คนทดสอบ', 'คนย้อม']], [/ผู้อนุมัติ/, ['ผู้อนุมัติ', 'อนุมัติโดย', 'แพทย์']], [/ผู้เตรียม/, ['ผู้เตรียม', 'เตรียมโดย']],
+    [/สถานะ/, ['สถานะ']], [/หมายเหตุ/, ['หมายเหตุ', 'โน้ต', 'note']], [/^clone/i, ['โคลน', 'clone']],
+    [/^antibody|ชื่อ antibody/i, ['แอนติบอดี้', 'แอนติบอดี', 'antibody', 'น้ำยา', 'ชื่อ']],
+    [/^ชนิด/, ['ชนิด']], [/^ประเภท/, ['ประเภท']],
+    [/dilution ที่อนุมัติ/i, ['ไดลูชั่นที่อนุมัติ', 'อนุมัติไดลูชั่น', 'ไดลูชั่น', 'ไดลูชัน', 'ไดลูท', 'dilution']], [/^dilution/i, ['ไดลูชั่น', 'ไดลูชัน', 'dilution', 'เจือจาง']],
+    [/เกณฑ์ขั้นต่ำ/, ['เกณฑ์ขั้นต่ำ', 'ขั้นต่ำ', 'มินิมัม']], [/รหัสจัดซื้อ/, ['รหัสจัดซื้อ', 'รหัสวัสดุ']], [/^ตำแหน่ง/, ['ตำแหน่ง']],
+    [/ลักษณะการติดสี/, ['ลักษณะการติดสี', 'การติดสี']], [/^positive control/i, ['โพสิทีฟคอนโทรล', 'โพสิทีฟ', 'positive', 'คอนโทรลบวก']], [/negative/i, ['เนกาทีฟคอนโทรล', 'เนกาทีฟ', 'negative', 'คอนโทรลลบ']],
+    [/^control block/i, ['คอนโทรลบล็อก', 'บล็อกคอนโทรล', 'controlblock']], [/รหัสบล็อก/, ['รหัสบล็อก', 'รหัส']], [/^sn ต้นทาง/i, ['เอสเอ็น', 'sn', 'เลขพยาธิ', 'เลขต้นทาง']],
+    [/บล็อกต้นทาง/, ['บล็อกต้นทาง']], [/^เนื้อเยื่อ/, ['เนื้อเยื่อ', 'ทิชชู่', 'ทิสชู']], [/การวินิจฉัย/, ['การวินิจฉัย', 'วินิจฉัย']], [/แหล่งที่มา/, ['แหล่งที่มา', 'ที่มา']],
+    [/ผลสรุป/, ['ผลสรุป', 'สรุปผล', 'ผลคือ']], [/ผลการติดสี/, ['ผลการติดสี', 'ผลย้อม']], [/รายละเอียด/, ['รายละเอียด']],
+    [/^วันที่ทดสอบ/, ['วันที่ทดสอบ', 'ทดสอบวันที่', 'วันที่']], [/^วันที่ย้อม/, ['ตั้งแต่วันที่', 'ตั้งแต่']], [/^ถึงวันที่/, ['ถึงวันที่']], [/^วันที่$|^วันที่ \*$/, ['วันที่']],
+    [/water ?bath/i, ['วอเตอร์บาธ', 'วอเตอร์บาท', 'วอเตอร์', 'อ่างน้ำ']], [/^เวลา/, ['เวลา']], [/อุณหภูมิ/, ['อุณหภูมิ']], [/^เครื่อง/, ['เครื่อง']], [/^ขวด/, ['ขวด']],
+    [/การแก้ไข$/, ['การแก้ไข', 'แก้ไขโดย', 'แก้ไข']]
+  ];
+  function fields() {
+    const sc = scope(); if (!sc) return [];
+    return [...sc.querySelectorAll('input,select,textarea')].filter(el => isField(el) && !el.disabled && !el.readOnly && vis(el) && el.closest('.dilrow') == null).map((el, i) => {
+      const lab = labelOf(el), cl = cleanLabel(lab); const kws = [];
+      if (cl) kws.push(compact(cl));
+      SYN.forEach(([re, ks]) => { if (re.test(cl)) ks.forEach(k => kws.push(k[0] === '+' ? '+' + compact(k.slice(1)) : compact(k))); });
+      const tb = el.closest('.tbox'); if (tb && !/^ta_/.test(el.id)) { kws.push(compact(normNum(cl))); }
+      return { el, i, label: lab, clean: cl, kws: [...new Set(kws.filter(k => k.replace('+', '').length >= 2))] };
+    }).filter(f => f.kws.length || f.el === target);
+  }
+
+  /* ---------- ตั้งค่าให้ช่อง ---------- */
+  function fire(el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+  const SEL_SYN = [['ไม่ผ่าน', 'fail'], ['เฟล', 'fail'], ['ผ่าน', 'pass'], ['พาส', 'pass'], ['อาร์ทียู', 'rtu'], ['คอนเซนเทรต', 'concentrate'], ['คอนเซ็นเทรต', 'concentrate'], ['เข้มข้น', 'concentrate'], ['ยังไม่เปิด', 'ยังไม่เปิด'], ['สต็อก', 'ยังไม่เปิด'], ['เปิดใช้', 'พร้อมใช้'], ['หมดแล้ว', 'หมด'], ['ทิ้ง', 'ทิ้ง']];
+  function pickOption(el, v) {
+    const o = [...el.options].filter(x => x.value !== '' || x.text.trim()); if (!o.length) return null;
+    if (o.some(x => /^AB-/i.test(x.value))) { const a = findAbVoice(v); if (a) return o.find(x => x.value === a.id) || null; }
+    let c = compact(v); const ct = compact(translit(v)), cr = compact(v);
+    for (const [th, en] of SEL_SYN) if (c.includes(th)) { c = en + c; break; }
+    let best = null, bs = 0;
+    o.forEach(x => {
+      const t = compact(x.text) + '|' + lc(x.value), core = compact(cleanLabel(x.text));
+      let sc = 0;
+      [c, cr, ct].forEach(q => { if (!q) return; if (t.includes(q)) sc = Math.max(sc, q.length + 2); if (core && q.includes(core)) sc = Math.max(sc, core.length + 1); const dg = (q.match(/\d{3,}/) || [])[0]; if (dg && t.includes(dg)) sc = Math.max(sc, dg.length); });
+      for (const [th, en] of SEL_SYN) if (c.startsWith(en) && t.includes(en)) sc = Math.max(sc, en.length + 3);
+      if (sc > bs) { bs = sc; best = x; }
+    });
+    return best;
+  }
+  function convert(f, raw) {
+    const el = f.el, L = f.clean, type = (el.type || '').toLowerCase();
+    let v = String(raw).replace(/^\s*(คือ|เป็น|ได้|=|:)\s*/, '').replace(/[\s,.]+$/, '').trim();
+    if (!v) return null;
+    if (el.tagName === 'SELECT') { const o = pickOption(el, v); return o ? { v: o.value, show: o.text } : { err: 'ไม่พบตัวเลือก "' + v + '"' }; }
+    if (type === 'date') { const d = dateVal(v); return d ? { v: d, show: fmtD(d) } : { err: 'อ่านวันที่ไม่ได้ "' + v + '"' }; }
+    if (type === 'time') { const t = timeVal(v); return t ? { v: t } : { err: 'อ่านเวลาไม่ได้ "' + v + '"' }; }
+    if (type === 'month') { const d = dateVal(v); return d ? { v: d.slice(0, 7) } : { err: 'อ่านเดือนไม่ได้' }; }
+    if (type === 'number') { const n = numVal(v, f.label + ' ' + L); return n !== '' ? { v: n } : { err: 'ไม่พบตัวเลขใน "' + v + '"' }; }
+    const list = el.getAttribute('list');
+    if (list === 'dl_abs' || /^antibody|ชื่อ antibody/i.test(L)) { const a = findAbVoice(v); if (a) return { v: a.name }; const t = translit(v); return { v: /[ก-๙]/.test(t) ? v : t.replace(/\s+(?=\d)|(?<=\d)\s+/g, '') }; }
+    if (list === 'dl_people' || /^ผู้|แพทย์/.test(L)) return { v: personVal(v) };
+    if (/dilution/i.test(L)) return { v: dilVal(v) };
+    if (/^lot|\/ lot|^clone|รหัส|^sn|บล็อกต้นทาง|^code/i.test(L) || /lot/i.test(el.id)) return { v: codeVal(v) };
+    if (/ที่เก็บ/.test(L)) return { v: normNum(v) };
+    return { v };
+  }
+  function setField(f, raw, done) {
+    const r = convert(f, raw); if (!r) return false;
+    if (r.err) { done.push('<span class="b warn">' + esc(cleanLabel(f.label) || 'ช่อง') + ': ' + esc(r.err) + '</span>'); return false; }
+    f.el.value = r.v; fire(f.el); lastEl = f.el; filled.set(f.el, { f, r });
+    const isAb = f.el.getAttribute('list') === 'dl_abs' || /^antibody|ชื่อ antibody/i.test(f.clean) || (f.el.tagName === 'SELECT' && [...f.el.options].some(o => /^AB-/i.test(o.value)));
+    if (isAb) { const g = findAbVoice(raw); learnQ.set(f.el, { spoken: String(raw).trim(), guess: g ? g.id : null, how: abHow }); }
+    f.el.classList.remove('vcok'); void f.el.offsetWidth; f.el.classList.add('vcok'); setTimeout(() => f.el.classList.remove('vcok'), 2500);
+    done.push('<span class="b ok">' + esc(cleanLabel(f.label) || 'ช่อง') + ' = ' + esc(r.show || r.v) + '</span>'); return true;
+  }
+
+  /* ---------- คำสั่ง ---------- */
+  const PAGES = [
+    [/^(?:ไป|เปิด)?(?:ที่)?(?:หน้า|เมนู)?(?:รับเข้าใหม่|รับเข้า|รับแอนติบอดี|รับน้ำยา|รับของ)/, 'reg', 'recv'],
+    [/^(?:ไป|เปิด)(?:ที่)?(?:หน้า|เมนู)?(?:หน้าหลัก|แดชบอร์ด|ภาพรวม|dashboard)|^หน้าหลัก$/, 'dash'],
+    [/^(?:ไป|เปิด)(?:ที่)?(?:หน้า|เมนู)?(?:ขวดทั้งหมด)/, 'reg', 'bt'],
+    [/^(?:ไป|เปิด)(?:ที่)?(?:หน้า|เมนู)?(?:ทะเบียน(?:แอนติบอดี้?)?|รายการแอนติบอดี้?)(?!คอนโทรล)/, 'reg', 'abs'],
+    [/^(?:ไป|เปิด)?(?:ที่)?(?:หน้า|เมนู)?(?:ทำ)?(?:คิวซี|qc|หาไดลูชั่น)/i, 'qc'],
+    [/^(?:(?:ไป|เปิด)(?:ที่)?(?:หน้า|เมนู)?(?:ทะเบียน)?|ทะเบียน)(?:คอนโทรลบล็อก|controlblock)/i, 'cb'],
+    [/^(?:ไป|เปิด)?(?:ที่)?(?:หน้า|เมนู)?(?:บันทึก)?การใช้(?:แอนติบอดี้?)?/, 'use'],
+    [/^(?:ไป|เปิด)(?:ที่)?(?:หน้า|เมนู)?(?:วางแผน|ต้นทุน|คาดการณ์|สั่งซื้อ)/, 'plan'],
+    [/^(?:ไป|เปิด)?(?:ที่)?(?:หน้า|เมนู)?(?:บันทึก)?(?:อุณหภูมิ|วัดอุณหภูมิ)/, 'temp'],
+    [/^(?:ไป|เปิด)(?:ที่)?(?:หน้า|เมนู)?(?:ตั้งค่า|สำรอง|แบ็คอัพ|backup)/i, 'set']
+  ];
+  function findSaveBtn(near) {
+    const md = $('modal'); if (md && !md.classList.contains('hidden')) { const bs = [...$('mfoot').querySelectorAll('button.pri')]; return bs.pop() || null; }
+    const card = near && near.closest('.card'); const pool = [...(card || $('main')).querySelectorAll('button.pri')].filter(b => b.offsetParent !== null && /💾/.test(b.textContent));
+    return pool[0] || null;
+  }
+  function cutC(t, len) { let n = 0, cut = 0; for (let i = 0; i < t.length && n < len; i++) { if (!/\s/.test(t[i])) n++; cut = i + 1; } return t.slice(cut); }
+  function command(t, done) {
+    const c = compact(t);
+    if (/^(ปิด|ปิดหน้าต่าง|ยกเลิก)$/.test(c)) { if (typeof camStop === 'function') camStop(); closeModal(); done.push('<span class="b blue">ปิดหน้าต่าง</span>'); return ''; }
+    if (/^(ย้อนกลับ|กลับ)$/.test(c)) { goBack(); return ''; }
+    if (/^(หยุด|หยุดฟัง|พอแล้ว)$/.test(c)) { vcStop(); return ''; }
+    if (/^(ทวน|อ่านทวน|ทวนข้อมูล|อ่านให้ฟัง|ทวนให้ฟัง)$/.test(c)) { const rb = readback(); done.push('<div class="alert info" style="margin:6px 0">🔁 ' + esc(rb || 'ยังไม่มีข้อมูลที่กรอกด้วยเสียง') + '</div>'); vcStop(); waitIdle().then(() => speak(rb || 'ยังไม่มีข้อมูลที่กรอกด้วยเสียง')); return ''; }
+    if (/^(สแกน|สแกนบาร์โค้ด|เปิดกล้อง)$/.test(c)) { scanOpen(); return ''; }
+    if (/^(ช่วยด้วย|วิธีพูด|วิธีใช้|ช่วยเหลือ)$/.test(c)) { helpOpen = true; showHelp(); return ''; }
+    let m = t.match(/^\s*(?:ค้นหา|ดูข้อมูล|เปิดข้อมูล|ดู)\s*(.+)$/);
+    if (m) { const a = findAbVoice(m[1]); if (a) { abDetail(a.id); done.push('<span class="b blue">เปิดข้อมูล ' + esc(a.name) + '</span>'); } else done.push('<span class="b warn">ไม่พบ Antibody "' + esc(m[1]) + '"</span>'); return ''; }
+    if (/^(?:ลงทะเบียน|เพิ่ม)(?:คอนโทรล)?บล็อก(?:คอนโทรล)?(?:ใหม่)?/.test(c) && typeof editCB === 'function') { const mm = c.match(/^(?:ลงทะเบียน|เพิ่ม)(?:คอนโทรล)?บล็อก(?:คอนโทรล)?(?:ใหม่)?/); if (curTab !== 'cb') go('cb'); editCB(); done.push('<span class="b blue">ลงทะเบียนบล็อกใหม่</span>'); return cutC(t, mm[0].length); }
+    if (/^เพิ่มแอนติบอดี้?(?:ใหม่)?/.test(c) && typeof editAb === 'function') { const mm = c.match(/^เพิ่มแอนติบอดี้?(?:ใหม่)?/); if (curTab !== 'reg') go('reg', 'abs'); editAb(); done.push('<span class="b blue">เพิ่ม Antibody ใหม่</span>'); return cutC(t, mm[0].length); }
+    for (const [re, tab, s] of PAGES) {
+      const mm = c.match(re); if (!mm) continue;
+      const md = $('modal'); if (md && !md.classList.contains('hidden') && tab !== 'reg') continue;
+      const already = curTab === tab && (!s || (sub[tab] || (tab === 'reg' ? 'abs' : '')) === s);
+      if (!already) { closeModal(); go(tab, s); done.push('<span class="b blue">ไปหน้า ' + esc((TABS.find(x => x.id === tab) || {}).th || tab) + (s && SUBNAME[s] ? ' › ' + SUBNAME[s] : '') + '</span>'); }
+      // ตัดคำสั่งออก แล้วกรอกส่วนที่เหลือต่อ
+      return cutC(t, mm[0].length);
+    }
+    return t;
+  }
+
+  /* ---------- แปลงประโยค → กรอกช่อง ---------- */
+  function handle(raw) {
+    segCount++; const done = [];
+    $('vcTxt').innerHTML = '🗣️ ' + esc(raw.trim());
+    let t = ' ' + raw.trim() + ' ';
+    // สั่งบันทึกท้ายประโยค
+    let wantSave = false; t = t.replace(/(?<!ผู้)\s*(?:กด)?(?:บันทึก(?:เลย|ได้เลย|ข้อมูล)?|เซฟ|save|ตกลงบันทึก)\s*$/i, () => { wantSave = true; return ' '; });
+    t = command(t.trim(), done);
+    // QC: เพิ่ม dilution ที่ทดสอบ
+    if ($('q_dils') && typeof addDil === 'function') {
+      t = normNum(t).replace(/(?:เพิ่ม|ทดสอบ|ลอง)\s*(?:ไดลูชั่น|ไดลูชัน|dilution)?\s*(\d+\s*(?:ต่อ|:|\/)\s*\d+)\s*(เหมาะสม|ติดสีอ่อน|อ่อน|ติดสีเข้มเกิน|เข้มเกิน|เข้ม|พื้นหลังสูง|ไม่ติดสี)?/gi, (_, d, r) => {
+        addDil(dilVal(d)); const row = $('q_dils').lastElementChild; if (r && row) { const sel = row.querySelector('select'); const o = pickOption(sel, /อ่อน/.test(r) ? 'ติดสีอ่อน' : /เข้ม/.test(r) ? 'ติดสีเข้มเกิน' : r); if (o) sel.value = o.value; }
+        done.push('<span class="b ok">Dilution ทดสอบ ' + esc(dilVal(d)) + (r ? ' · ' + esc(r) : '') + '</span>'); return ' ';
+      });
+    }
+    let m2 = t.trim().match(/^จำ(?:ว่า|คำว่า)?\s*(.+?)\s*(?:คือ|เป็น|หมายถึง|=)\s*(.+)$/);
+    if (m2) { const a = findAbVoice(m2[2]); if (a && teach(m2[1], a.id)) { save(); done.push('<span class="b blue">🧠 จำแล้ว: “' + esc(m2[1]) + '” = ' + esc(a.name) + '</span>'); vcStop(); waitIdle().then(() => speak('จำแล้ว ' + m2[1] + ' คือ ' + a.name)); } else done.push('<span class="b warn">ไม่พบ Antibody "' + esc(m2[2]) + '"</span>'); t = ''; }
+    const ans = t.trim() && !wantSave ? answer(t) : null;
+    if (ans) { $('vcRes').innerHTML = done.join(' ') + '<div class="alert info" style="margin:6px 0">💬 ' + esc(ans) + '</div>'; vcStop(); waitIdle().then(() => speak(ans)); return; }
+    const F = fields();
+    if (t.trim()) fill(t, F, done);
+    if (wantSave) {
+      const btn = findSaveBtn(lastEl && document.contains(lastEl) ? lastEl : (F[0] || {}).el);
+      if (btn) { done.push('<span class="b blue">💾 เตรียมบันทึก</span>'); vcStop(); setTimeout(() => voiceSave(btn), 200); } else done.push('<span class="b warn">ไม่พบปุ่มบันทึกในหน้านี้</span>');
+    }
+    $('vcRes').innerHTML = done.join(' ') || '<span class="mut">ไม่พบช่องที่ตรงกับคำพูด — กด ❓ วิธีพูด เพื่อดูชื่อช่องที่ใช้ได้</span>';
+    if (helpOpen) showHelp();
+  }
+  function fill(t, F, done) {
+    // เติมคำนำหน้าให้รูปแบบที่พูดลอยๆ: "2 ขวด", "7 มล.", "5 เทส"
+    const has = re => F.some(f => re.test(f.clean));
+    t = normNum(t);
+    if (has(/จำนวนขวด/)) t = t.replace(/(\d+)\s*ขวด/g, ' จำนวนขวด $1 ');
+    if (has(/จำนวน tests/i)) t = t.replace(/(\d+)\s*(เทสต์|เทส|tests?|สไลด์)/gi, ' จำนวนเทสต์ $1 ');
+    if (has(/จำนวนดวง/)) t = t.replace(/(\d+)\s*ดวง/g, ' จำนวนดวง $1 ');
+    if (has(/ปริมาตรขวด/)) t = t.replace(/(\d+(?:\.\d+)?)\s*(มล\.?|มิลลิลิตร|มิลลิ|ml|ซีซี|cc|ไมโครลิตร|ไมโคร|µl|ul)(?![ก-๙a-z])/gi, ' ปริมาตรขวด $1 $2 ');
+    if (has(/ราคา/)) t = t.replace(/(\d+(?:\.\d+)?)\s*บาท/g, ' ราคา $1 ');
+    // ตำแหน่งคำในข้อความแบบตัดช่องว่าง
+    const map = []; let cs = ''; for (let i = 0; i < t.length; i++) if (!/\s/.test(t[i])) { map.push(i); cs += t[i].toLowerCase(); }
+    const hits = [];
+    F.forEach(f => f.kws.forEach(k => { const keep = k[0] === '+', kk = keep ? k.slice(1) : k; let p = cs.indexOf(kk); while (p >= 0) { hits.push({ s: p, e: p + kk.length, f, keep }); p = cs.indexOf(kk, p + 1); } }));
+    hits.sort((a, b) => a.s - b.s || (b.e - b.s) - (a.e - a.s));
+    const acc = []; let end = -1;
+    hits.forEach(h => { if (h.s < end) return; const last = acc[acc.length - 1]; if (h.keep && last && last.f === h.f) { end = h.e; return; } acc.push(h); end = h.e; }); // "ตู้ 2 ชั้น 3" = ค่าเดียว
+    // คำเดียวกันใช้ได้หลายช่อง → ให้ช่องที่ยังไม่ถูกกรอกในประโยคนี้
+    const used = new Set();
+    acc.forEach(h => { if (used.has(h.f)) { const alt = hits.find(x => x.s === h.s && x.e === h.e && !used.has(x.f)); if (alt) { h.f = alt.f; h.keep = alt.keep; } } used.add(h.f); });
+    const pos = ci => ci >= map.length ? t.length : map[ci];
+    const lead = t.slice(0, acc.length ? pos(acc[0].s) : t.length).trim();
+    const jobs = [];
+    if (lead) {
+      const abF = F.find(f => /^antibody|ชื่อ antibody/i.test(f.clean));
+      const leadF = target && document.contains(target) && !acc.length ? F.find(f => f.el === target) || { el: target, label: labelOf(target), clean: cleanLabel(labelOf(target)), i: -1 }
+        : abF && !acc.some(h => h.f === abF) ? abF : target && document.contains(target) ? (F.find(f => f.el === target) || { el: target, label: labelOf(target), clean: cleanLabel(labelOf(target)), i: -1 }) : null;
+      if (leadF) jobs.push([leadF, lead]); else if (!acc.length) done.push('<span class="b warn">ไม่รู้ว่าจะกรอกช่องไหน: "' + esc(lead) + '"</span>');
+    }
+    acc.forEach((h, j) => {
+      const vs = h.keep ? pos(h.s) : pos(h.e), ve = j + 1 < acc.length ? pos(acc[j + 1].s) : t.length;
+      jobs.push([h.f, t.slice(vs, ve)]);
+    });
+    jobs.sort((a, b) => a[0].i - b[0].i).forEach(([f, v]) => setField(f, v, done));
+  }
+
+  /* ================= V2: พูดตอบ · สรุปทวน · ตอบยืนยันด้วยเสียง · ถามข้อมูล · จำคำ ================= */
+  const TTS = 'speechSynthesis' in window; let thVoice = null, noVoiceShown = false;
+  function pickVoice() { if (!TTS) return; const vs = speechSynthesis.getVoices(); const th = vs.filter(v => /^th/i.test(v.lang) && (v.localService || cloudOK())); thVoice = th.find(v => v.localService) || th[0] || null; } // เสียงออนไลน์ (Google) จะส่งข้อความออกไป → ใช้เฉพาะเสียงในเครื่อง
+  if (TTS) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { } }
+  const ttsOn = () => { try { return localStorage.getItem('vcTTS') !== '0'; } catch (e) { return true; } };
+  function ttsBtn() { const b = $('vcTtsBtn'); if (b) { b.textContent = ttsOn() ? '🔊' : '🔇'; b.title = ttsOn() ? 'ปิดเสียงพูดตอบ' : 'เปิดเสียงพูดตอบ'; } }
+  window.vcTtsToggle = function () { try { localStorage.setItem('vcTTS', ttsOn() ? '0' : '1'); } catch (e) { } if (TTS) speechSynthesis.cancel(); ttsBtn(); };
+  function speak(t) {
+    return new Promise(res => {
+      t = String(t || '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}️✔✅❌⚠️]/gu, ' ').replace(/\s+/g, ' ').trim();
+      if (!t || !ttsOn() || !TTS) return res();
+      if (!thVoice) pickVoice();
+      if (!thVoice) { if (!noVoiceShown) { noVoiceShown = true; addRes('<div class="alert warn small" style="margin:6px 0">🔇 เครื่องนี้ยังไม่มีเสียงพูดภาษาไทยแบบในเครื่อง (เสียงออนไลน์ของ Google ถูกปิดไว้เพื่อไม่ให้ข้อมูลออกนอกเครื่อง) ระบบจะแสดงเป็นข้อความแทน — ติดตั้งได้ที่ Windows: Settings › Time &amp; language › Speech › เพิ่มเสียง Thai (Android มีให้ในตัว)</div>'); } return res(); }
+      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'th-TH'; u.voice = thVoice; u.rate = 1.05;
+      let ok = false; const end = () => { if (ok) return; ok = true; clearTimeout(tm); setTimeout(res, 200); };
+      u.onend = end; u.onerror = end; const tm = setTimeout(end, 3000 + t.length * 120); speechSynthesis.speak(u);
+    });
+  }
+  function addRes(h) { ui(); $('vcRes').insertAdjacentHTML('beforeend', ' ' + h); }
+  const waitIdle = () => new Promise(r => { let n = 0; const tk = () => (!listening || n++ > 25) ? r() : setTimeout(tk, 100); tk(); });
+
+  /* ----- ถาม ใช่/ไม่ ด้วยเสียง (มีปุ่มกดสำรอง) ----- */
+  let askFin = null;
+  function yesNo(t) {
+    const c = compact(t);
+    if (/ไม่|ยกเลิก|ผิด|แก้|^no|เดี๋ยว|หยุด|อย่า/.test(c)) return false;
+    if (/ใช่|ตกลง|ถูก|โอเค|ok|ยืนยัน|ได้|เอา|บันทึก|พิมพ์|ทำ|เยส|yes|ครับ|ค่ะ|คับ|จ้ะ|จ้า|ชัวร์/.test(c)) return true;
+    return null;
+  }
+  function ask(q, show) {
+    return new Promise(async res => {
+      let done = false, ar = null, tries = 0;
+      const fin = v => { if (done) return; done = true; askFin = null; try { ar && ar.abort(); } catch (e) { } if (TTS) speechSynthesis.cancel(); $('vcAsk').innerHTML = ''; $('vcFab').classList.remove('on'); res(v); };
+      askFin = fin; panel(true);
+      $('vcAsk').innerHTML = '<div class="vcq"><div>❓ ' + esc(show || q).replace(/\n/g, '<br>') + '</div><div class="row" style="margin-top:6px"><button type="button" class="pri" id="vcYes">✅ ใช่ / ตกลง</button><button type="button" id="vcNo">❌ ไม่</button></div></div>';
+      $('vcYes').onclick = () => fin(true); $('vcNo').onclick = () => fin(false);
+      stat('🔊 ' + q.slice(0, 60)); await speak(q); if (done) return;
+      const listen = () => {
+        if (done || !SR) { stat('แตะปุ่ม ✅ ใช่ / ❌ ไม่'); return; }
+        if (localReady !== 'available' && !cloudOK()) { stat('แตะปุ่ม ✅ ใช่ / ❌ ไม่'); return; }
+        ar = makeRec(); ar.interimResults = false; ar.continuous = false; let got = false;
+        ar.onresult = e => { got = true; const t = e.results[0][0].transcript; $('vcTxt').innerHTML = '🗣️ ' + esc(t); const v = yesNo(t); if (v != null) fin(v); else if (++tries < 3) speak('ตอบว่า ใช่ หรือ ไม่').then(listen); else stat('แตะปุ่ม ✅ ใช่ / ❌ ไม่'); };
+        ar.onend = () => { $('vcFab').classList.remove('on'); if (!done && !got) { if (++tries < 3) setTimeout(listen, 150); else stat('แตะปุ่ม ✅ ใช่ / ❌ ไม่'); } };
+        ar.onerror = () => { };
+        try { ar.start(); $('vcFab').classList.add('on'); stat('🎤 ตอบได้เลย: "ใช่" หรือ "ไม่"'); } catch (e) { stat('แตะปุ่ม ✅ ใช่ / ❌ ไม่'); }
+      };
+      listen();
+    });
+  }
+
+  /* ----- สรุปทวนค่าที่กรอกด้วยเสียง ----- */
+  const filled = new Map(); // el → {f, r}
+  function sayVal(f, r) {
+    const el = f.el, L = f.label + ' ' + f.clean, type = (el.type || '').toLowerCase();
+    if (type === 'date' && /^\d{4}-\d\d-\d\d$/.test(el.value)) { const [y, m, d] = el.value.split('-').map(Number); return d + ' ' + TH_MONTH[m - 1] + ' ' + (y + 543); }
+    if (el.tagName === 'SELECT') { const o = el.options[el.selectedIndex]; return o ? cleanLabel(o.text) : el.value; }
+    if (/^lot|\/ lot|^clone|รหัส|^sn/i.test(f.clean) || /lot/i.test(el.id)) return el.value.split('').join(' ');
+    if (/\(ml\)/i.test(L)) return el.value + ' มิลลิลิตร';
+    if (/ราคา/.test(L)) return el.value + ' บาท';
+    if (/°c|อุณหภูมิ/i.test(L) || el.closest('.tbox')) return el.value + ' องศา';
+    return el.value;
+  }
+  function readback() {
+    const parts = [];
+    [...filled.values()].filter(x => document.contains(x.f.el) && x.f.el.value !== '').sort((a, b) => a.f.i - b.f.i).forEach(x => parts.push(cleanLabel(x.f.label) + ' ' + sayVal(x.f, x.r)));
+    return parts.join(', ');
+  }
+
+  /* ----- บันทึกด้วยเสียง: ทวน → ยืนยัน → กดบันทึก → ตอบคำถามต่อด้วยเสียง ----- */
+  function speakable(m) { return String(m).split(/\n\s*\nตอบ/)[0].replace(/\n/g, ' ').replace(/[“”"]/g, ''); }
+  let lastIds = [];
+  function afterAction(m) {
+    let x = m.match(/พิมพ์สติกเกอร์บาร์โค้ดติดขวด.*?\(([^)]*)\)/); if (x) { lastIds = x[1].split(/,\s*/); const ids = lastIds.slice(); return () => printBottleLabels(ids); }
+    if (/ต้องการทำ QC ตอนนี้/.test(m)) { const id = lastIds[0]; return id ? () => qcFor(id) : null; }
+    if (/พิมพ์ใบบันทึก QC/.test(m)) { const q = db.qc[db.qc.length - 1]; return q ? () => printQC(q.id) : null; }
+    return null;
+  }
+  async function voiceSave(btn) {
+    await waitIdle();
+    const rb = readback();
+    const ok = await ask(rb ? 'ทวนข้อมูล ' + rb + '. ถูกต้อง บันทึกเลยไหม' : 'บันทึกเลยไหม', rb ? 'ทวนข้อมูล: ' + rb + '\n\nถูกต้อง บันทึกเลยไหม?' : 'บันทึกเลยไหม?');
+    if (!ok) { stat('✋ ยังไม่บันทึก — แก้ไขแล้วพูด "บันทึก" ใหม่ได้'); speak('ยังไม่บันทึก แก้ไขได้เลย'); return; }
+    const answers = new Map();
+    for (let round = 0; round < 6; round++) {
+      const pend = [], alerts = []; let committed = false;
+      const oc = window.confirm, oa = window.alert, ocm = window.commit;
+      window.confirm = m => { m = String(m); if (answers.has(m)) return answers.get(m); pend.push({ m, after: committed }); return false; };
+      window.alert = m => { alerts.push(String(m)); };
+      window.commit = function () { committed = true; return ocm.apply(this, arguments); };
+      if (!document.contains(btn)) { const nb = findSaveBtn(null); if (nb) btn = nb; }
+      try { btn.click(); } catch (e) { alerts.push('เกิดข้อผิดพลาด: ' + e.message); } finally { window.confirm = oc; window.alert = oa; window.commit = ocm; }
+      for (const a of alerts) { addRes('<div class="alert warn small" style="margin:6px 0">' + esc(a).replace(/\n/g, '<br>') + '</div>'); await speak(a); }
+      const gate = pend.find(p => !p.after);
+      if (gate && !committed) {
+        const yes = await ask(speakable(gate.m), gate.m);
+        if (!yes) { stat('✋ ยกเลิกการบันทึก'); speak('ยกเลิกการบันทึก'); return; }
+        answers.set(gate.m, true); continue;
+      }
+      if (committed) {
+        filled.clear(); stat('✅ บันทึกแล้ว'); addRes('<span class="b ok">✅ บันทึกแล้ว</span>');
+        const after = pend.filter(p => p.after);
+        if (!after.length) await speak('บันทึกเรียบร้อย');
+        else { await speak('บันทึกเรียบร้อย'); for (const p of after) { const act = afterAction(p.m); const yes = await ask(speakable(p.m), p.m); if (yes) { if (act) act(); else addRes('<span class="b warn">ทำขั้นตอนนี้ต่อเองบนจอ</span>'); } } }
+      } else if (!alerts.length) stat('✔️ เสร็จแล้ว');
+      else stat('⚠️ ยังบันทึกไม่ได้ — แก้ตามข้อความแล้วพูด "บันทึก" ใหม่');
+      autoHide(); return;
+    }
+  }
+
+  /* ----- ถามข้อมูล (ตอบเป็นเสียง) ----- */
+  const QW = /เท่าไหร่|เท่าไร|กี่|หรือยัง|หรือเปล่า|อะไรบ้าง|ที่ไหน|ตรงไหน|เมื่อไหร่|เมื่อไร|วันไหน|(บ้าง|ไหม|มั้ย|ยัง)\s*(ครับ|ค่ะ|คะ|คับ|จ๊ะ)?\s*$/;
+  const listTxt = (arr, n) => arr.slice(0, n).join(', ') + (arr.length > n ? ' และอีก ' + (arr.length - n) + ' รายการ' : '');
+  function thDate(iso) { if (!iso) return '-'; const [y, m, d] = iso.split('-').map(Number); return d + ' ' + TH_MONTH[m - 1] + ' ' + (y + 543); }
+  function answer(t) {
+    const c = compact(t);
+    if (!QW.test(t.trim()) && !/^(เช็ค|เช็ก|ตรวจสอบ|ขอดู|สต็อก|สถานะ)/.test(c)) return null;
+    if (/อุณหภูมิ|ตู้เย็น|วอเตอร์|waterbath/.test(c)) {
+      const td = todayISO();
+      return 'อุณหภูมิวันนี้: ' + db.settings.devices.map(d => { const r = db.temps.filter(x => x.dev === d.id && x.date === td).sort((a, b) => (a.time || '').localeCompare(b.time || '')).pop(); return d.name + (r ? ' ' + r.temp + ' องศา เวลา ' + r.time + (tempOk(r) ? ' ปกติ' : ' นอกเกณฑ์') : ' ยังไม่ได้บันทึก'); }).join(', ');
+    }
+    const rest = normNum(t).replace(/เหลือ|อีก|กี่|เทสต์|เทส|tests?|ขวด|เท่าไหร่|เท่าไร|มีไหม|มี|ไหม|มั้ย|หมดอายุ|ใกล้|เมื่อไหร่|เมื่อไร|วันไหน|อยู่|เก็บ|ที่ไหน|ตรงไหน|สต็อก|สถานะ|เช็ค|เช็ก|ตรวจสอบ|ขอดู|ของ|ครับ|ค่ะ|คะ|คับ|ตัว|น้ำยา|แอนติบอดี้?|พร้อมใช้|ใช้ได้|ล็อต|ลอต|lot|อะไร|บ้าง|หรือยัง|หรือเปล่า|ยัง|แล้ว|ต้อง|สั่งซื้อ|สั่ง|รอ|คิวซี|qc|เปิด|ไม่|ได้/gi, ' ').replace(/\s+/g, ' ').trim();
+    const a = rest.length >= 2 ? findAbVoice(rest) : null;
+    if (a) {
+      const s = summary(a), bs = db.bottles.filter(b => b.abId === a.id && live(b));
+      if (/หมดอายุ|เมื่อไหร่|เมื่อไร|วันไหน/.test(c)) { const ex = bs.filter(b => b.exp).sort((x, y) => x.exp.localeCompare(y.exp)); return ex.length ? a.name + ' ขวดที่หมดอายุก่อนคือ Lot ' + ex[0].lot + ' หมดอายุ ' + thDate(ex[0].exp) + (isExp(ex[0]) ? ' ซึ่งหมดอายุแล้ว' : '') + (ex.length > 1 ? ' จากทั้งหมด ' + ex.length + ' ขวด' : '') : a.name + ' ไม่มีขวดที่ระบุวันหมดอายุ'; }
+      if (/ที่ไหน|ตรงไหน|เก็บ|อยู่/.test(c)) { const sh = [...new Set(bs.map(b => b.shelf).filter(Boolean))]; return sh.length ? a.name + ' เก็บอยู่ที่ ' + sh.join(', ') : a.name + ' ยังไม่ได้ระบุที่เก็บ'; }
+      if (/ล็อต|ลอต|lot/i.test(c)) { const lots = [...new Set(bs.map(b => b.lot).filter(Boolean))]; return lots.length ? a.name + ' มี Lot ' + lots.join(', ') : a.name + ' ไม่มีขวดในคลัง'; }
+      let msg = a.name + ' พร้อมใช้ ' + (s.ready.length ? n0(s.rt) + (s.rUnknown ? ' กว่า' : '') + ' เทส จาก ' + s.ready.length + ' ขวด' : 'ไม่มีขวดที่เปิดใช้');
+      if (s.stock.length) msg += ', สต็อกยังไม่เปิด ' + s.stock.length + ' ขวด' + (s.sUnknown ? '' : ' ประมาณ ' + n0(s.st) + ' เทส');
+      msg += ', เกณฑ์ขั้นต่ำ ' + n0(s.min) + ' เทส';
+      if (s.needOrder) msg += '. ควรสั่งซื้อเพิ่ม'; else if (s.status === 'prep') msg += '. ควรเตรียมเปิดขวดใหม่';
+      if (s.expInUse) msg += '. มีขวดที่หมดอายุแล้วแต่ยังใช้งานอยู่';
+      return msg;
+    }
+    if (/ใกล้หมดอายุ/.test(c)) { const bs = db.bottles.filter(b => live(b) && nearExp(b)).sort((x, y) => x.exp.localeCompare(y.exp)); return bs.length ? 'ใกล้หมดอายุภายใน ' + db.settings.expWarnDays + ' วัน มี ' + bs.length + ' ขวด: ' + listTxt(bs.map(b => abName(b.abId) + ' ' + thDate(b.exp)), 6) : 'ไม่มีขวดที่ใกล้หมดอายุ'; }
+    if (/หมดอายุ/.test(c)) { const bs = db.bottles.filter(b => b.status === 'ready' && isExp(b)); return bs.length ? 'ขวดที่หมดอายุแล้วแต่ยังใช้งาน ' + bs.length + ' ขวด: ' + listTxt([...new Set(bs.map(b => abName(b.abId)))], 8) : 'ไม่มีขวดที่หมดอายุแล้วแต่ยังใช้งาน'; }
+    if (/สั่ง|ใกล้หมด|ของหมด|ไม่พอ|ต่ำกว่าเกณฑ์/.test(c)) { const L = db.abs.filter(x => summary(x).needOrder).map(x => x.name); return L.length ? 'ควรสั่งซื้อ ' + L.length + ' รายการ: ' + listTxt(L, 10) : 'ยังไม่มีรายการที่ต้องสั่งซื้อ'; }
+    if (/รอqc|รอคิวซี|ยังไม่ได้qc|ยังไม่ได้ทำqc|ยังไม่เปิด|รอเปิด/i.test(c)) { const m = {}; db.bottles.filter(b => b.status === 'stock').forEach(b => { const n = abName(b.abId); m[n] = (m[n] || 0) + 1; }); const L = Object.keys(m).map(k => k + ' ' + m[k] + ' ขวด'); return L.length ? 'สต็อกยังไม่เปิดรอ QC ' + L.length + ' รายการ: ' + listTxt(L, 8) : 'ไม่มีขวดที่รอ QC'; }
+    if (/ทั้งหมด|กี่ตัว|กี่รายการ/.test(c)) return 'ในทะเบียนมี Antibody ' + db.abs.length + ' รายการ ขวดที่ยังใช้งาน ' + db.bottles.filter(live).length + ' ขวด';
+    return null;
+  }
+
+  /* ----- จำคำที่ระบบฟังผิด ----- */
+  const learnQ = new Map();
+  function aliasMap() { return db.settings.voiceAlias || (db.settings.voiceAlias = {}); }
+  function teach(spoken, abId) {
+    const a = db.abs.find(x => x.id === abId); if (!a) return 0;
+    const own = new Set([a.key, IHCParser.key(a.name), compact(a.name)]);
+    const ks = [...new Set([compact(normNum(spoken))].concat(abKeys(spoken)))].filter(k => k && k.length >= 2 && !own.has(k));
+    const M = aliasMap(); ks.forEach(k => { M[k] = abId; });
+    const keys = Object.keys(M); if (keys.length > 500) keys.slice(0, keys.length - 500).forEach(k => delete M[k]);
+    return ks.length;
+  }
+  function vcLearn() {
+    for (const [el, r] of learnQ) {
+      learnQ.delete(el); if (!document.contains(el)) continue;
+      const v = el.value, ab = el.tagName === 'SELECT' ? db.abs.find(a => a.id === v) : (typeof findAb === 'function' ? findAb(v) : null);
+      if (ab && (r.guess !== ab.id || r.how === 'fuzzy') && teach(r.spoken, ab.id)) { addRes('<span class="b blue">🧠 จำแล้ว: “' + esc(r.spoken.trim()) + '” = ' + esc(ab.name) + '</span>'); }
+    }
+  }
+  if (typeof window.commit === 'function') { const _c = window.commit; window.commit = function () { try { vcLearn(); } catch (e) { } return _c.apply(this, arguments); }; }
+  window.vcForget = function (k) { delete aliasMap()[k]; save(); showHelp(); };
+
+  /* ---------- วิธีพูด ---------- */
+  function aliasHtml() { const M = db.settings.voiceAlias || {}, ks = Object.keys(M).filter(k => db.abs.some(a => a.id === M[k])); return ks.length ? '<details style="margin-top:4px"><summary class="small">คำที่ระบบจำไว้ (' + ks.length + ')</summary><div class="vcchips">' + ks.map(k => '<span class="b gray">' + esc(k) + ' → ' + esc(abName(M[k])) + ' <a href="#" onclick="vcForget(\'' + k.replace(/[\\']/g, '') + '\');return false" title="ลบ">✕</a></span>').join('') + '</div></details>' : ''; }
+  function showHelp() {
+    ui(); const h = $('vcHelp'); h.classList.toggle('hidden', !helpOpen); if (!helpOpen) return;
+    const F = fields();
+    h.innerHTML = '<div class="vcsec"><b>ช่องที่พูดได้ในหน้านี้</b> — พูด <i>ชื่อช่อง</i> ตามด้วย <i>ค่า</i> ต่อกันได้หลายช่องในประโยคเดียว<div class="vcchips">' + (F.length ? F.filter(f => f.clean).map(f => '<span class="b gray">' + esc(f.clean) + '</span>').join('') : '<span class="mut">— ไม่มีช่องกรอกในหน้านี้ —</span>') + '</div></div>' +
+      '<div class="vcsec"><b>ตัวอย่าง</b><ul>' +
+      '<li>“<b>รับเข้า</b> ซีดี 20 ล็อต วี 0003827 หมดอายุ 31 ธันวาคม 2569 ปริมาตร 7 มล. 2 ขวด ชั้น 4 ราคา 19260 บาท”</li>' +
+      '<li>“<b>บันทึกการใช้</b> เคไอ 67 5 เทส หมายเหตุ ย้อมซ้ำ <b>บันทึก</b>”</li>' +
+      '<li>“<b>บันทึกอุณหภูมิ</b> ตู้เย็น 1 4.5 ตู้เย็น 2 5 water bath 41”</li>' +
+      '<li>“<b>ทำ QC</b> แอนติบอดี ซีดี 3 ผลสรุป ผ่าน ไดลูชั่น 1 ต่อ 200 ผู้อนุมัติ …”</li>' +
+      '<li>หน้า QC: “เพิ่มไดลูชั่น 1 ต่อ 100 ติดสีอ่อน”</li>' +
+      '<li>คลิกช่องใดก่อนแล้วกด 🎤 = พูดค่าเข้าช่องนั้นได้เลย (เช่น หมายเหตุยาวๆ)</li></ul></div>' +
+      '<div class="vcsec"><b>ถามข้อมูล</b> (ระบบพูดตอบ): “CD20 เหลือกี่เทส”, “เคไอ 67 หมดอายุเมื่อไหร่”, “CD3 เก็บที่ไหน”, “อะไรใกล้หมดอายุบ้าง”, “ต้องสั่งซื้ออะไรบ้าง”, “มีอะไรรอ QC บ้าง”, “วันนี้บันทึกอุณหภูมิหรือยัง”</div>' +
+      '<div class="vcsec"><b>บันทึกด้วยเสียง</b>: พูด “บันทึก” → ระบบอ่านทวนค่าที่กรอก แล้วถาม “ถูกต้อง บันทึกเลยไหม” → ตอบ “ใช่” / “ไม่” (หรือแตะปุ่ม) · คำถามต่อจากนั้น เช่น พิมพ์สติกเกอร์ / ทำ QC เลยไหม ก็ตอบด้วยเสียงได้ · พูด “ทวน” = ให้อ่านค่าที่กรอกให้ฟัง</div>' +
+      '<div class="vcsec"><b>🧠 จำคำ</b>: ถ้าระบบฟังชื่อผิดแล้วคุณแก้ชื่อเองก่อนบันทึก ระบบจะจำไว้ใช้ครั้งต่อไปอัตโนมัติ หรือสอนเองได้: “จำว่า ซีดีทเวนตี้ คือ CD20”' + aliasHtml() + '</div>' +
+      '<div class="vcsec"><b>คำสั่ง</b>: “ไปหน้าหลัก / ไปหน้า QC / ไปหน้าอุณหภูมิ / ไปหน้าตั้งค่า”, “ค้นหา CD20”, “สแกน”, “ปิด”, “ย้อนกลับ”, “หยุด” · พูด “<b>บันทึก</b>” ท้ายประโยค = กดปุ่มบันทึกให้ · Ctrl+M = เปิด/ปิดไมค์</div>' +
+      '<div class="vcsec"><b>🔒 ความเป็นส่วนตัว</b>: ' + (localReady === 'available' ? '<span class="b ok">ฟังเสียงในเครื่อง — ไม่ส่งเสียงออกไป</span>' : cloudOK() ? '<span class="b warn">ส่งเสียงไปแปลงที่ Google</span> <a href="#" onclick="vcCloudToggle(false);return false">เปลี่ยนเป็นในเครื่องเท่านั้น</a>' : '<span class="b ok">ไม่อนุญาตส่งเสียงออกนอกเครื่อง</span>') + ' · ไมค์ปิดเองเมื่อเงียบ ' + secTxt(silSec()) + ' หรือเปิดครบ ' + secTxt(maxSec()) + ' (ตั้งได้ที่แถว ⏱️ ด้านบน) · โปรแกรมไม่เก็บไฟล์เสียง</div>' +
+      '<div class="vcsec mut">วันที่พูดได้ทั้ง พ.ศ./ค.ศ. เช่น “31 ธ.ค. 69”, “12/2027” (= สิ้นเดือน) · ตัวเลขพูดได้ทั้ง “สองร้อย” หรือทีละตัว “หนึ่ง สอง สาม” · ตัวอักษรอังกฤษพูดได้ เช่น “วี”, “เอ็ม”, “ซีดี” · “ลบ 20” = −20 · ตรวจค่าที่กรอกก่อนกดบันทึกทุกครั้ง</div>';
+  }
+
+  // ปุ่มบนแถบหัว + ปุ่มลอย
+  ui();
+  const hs = document.querySelector('header .hscan');
+  if (hs && !$('vcHead')) { const b = document.createElement('button'); b.id = 'vcHead'; b.className = 'hscan'; b.type = 'button'; b.title = 'พูดสั่งงาน / กรอกข้อมูลด้วยเสียงภาษาไทย (Ctrl+M)'; b.textContent = '🎤 พูด'; b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', vcToggle); hs.after(b); }
+  window._vcTest = { checkLocal, cloudOK, answer, readback, yesNo, teach, normNum, translit, codeVal, dateVal, timeVal, numVal, dilVal, findAbVoice, handle, fields };
+})();
+
 </script>
 </body></html>
