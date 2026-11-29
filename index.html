@@ -2305,7 +2305,8 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   function makeRec() { const r = new SR(); r.lang = 'th-TH'; if (localReady === 'available') { try { r.processLocally = true; } catch (e) { } } return r; }
   window.vcInstallTh = async function () { stat('⬇️ กำลังดาวน์โหลดชุดภาษาไทยสำหรับฟังเสียงในเครื่อง… (ครั้งเดียว)'); let ok = false; try { ok = await SR.install({ langs: ['th-TH'], processLocally: true }); } catch (e) { } await checkLocal(); if (ok && localReady === 'available') { stat('✅ พร้อมใช้ — ฟังเสียงในเครื่อง ไม่ส่งเสียงออกไป'); $('vcRes').innerHTML = '<span class="b ok">🔒 ติดตั้งชุดภาษาไทยแล้ว กด 🎤 เพื่อเริ่มพูด</span>'; } else { stat('⚠️ ดาวน์โหลดไม่สำเร็จ'); privacyHelp(); } };
   window.vcCloudToggle = function (on) { try { localStorage.setItem('vcCloud', on ? '1' : '0'); } catch (e) { } pickVoice(); privBadge(); if (helpOpen) showHelp(); if (on === false) stat('🔒 ตั้งเป็นโหมดในเครื่องเท่านั้นแล้ว'); };
-  function privBadge() { const b = $('vcPriv'); if (!b) return; const loc = localReady === 'available'; b.textContent = loc ? '🔒 ในเครื่อง' : cloudOK() ? '☁️ ส่ง Google' : '🔒 ปิดส่งออก'; b.title = loc ? 'ประมวลผลเสียงในเครื่อง ไม่ส่งเสียงออกไป' : cloudOK() ? 'อนุญาตให้ส่งเสียงไปแปลงที่ Google' : 'ไม่อนุญาตให้ส่งเสียงออกนอกเครื่อง'; b.className = 'b ' + (loc || !cloudOK() ? 'ok' : 'warn'); }
+  window.vcPrivTap = function () { if (localReady === 'available') { stat('🔒 ฟังเสียงในเครื่องอยู่แล้ว ไม่ส่งเสียงออกไป'); return; } if (cloudOK()) { vcStop(); vcCloudToggle(false); $('vcRes').innerHTML = '<span class="b ok">🔒 ปิดการส่งเสียงไป Google แล้ว</span> แตะป้ายนี้อีกครั้งถ้าต้องการเปิด'; } else privacyHelp(); };
+  function privBadge() { const b = $('vcPriv'); if (!b) return; const loc = localReady === 'available'; b.textContent = loc ? '🔒 ในเครื่อง' : cloudOK() ? '☁️ ส่ง Google' : '🔒 ปิดส่งออก'; b.title = loc ? 'ประมวลผลเสียงในเครื่อง ไม่ส่งเสียงออกไป' : cloudOK() ? 'แตะเพื่อปิดการส่งเสียงไป Google' : 'แตะเพื่อดู/เปิดการส่งเสียงไป Google'; b.className = 'b ' + (loc || !cloudOK() ? 'ok' : 'warn'); }
   function privacyHelp() {
     const dl = localReady === 'downloadable' || localReady === 'downloading';
     $('vcRes').innerHTML = '<div class="alert warn small" style="margin:6px 0">🔒 <b>ตั้งค่าให้ไม่ส่งเสียงออกนอกเครื่อง</b><br>' +
@@ -2321,7 +2322,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     const b = document.createElement('button'); b.id = 'vcFab'; b.type = 'button'; b.title = 'พูดสั่งงาน / กรอกข้อมูลด้วยเสียง (Ctrl+M)'; b.textContent = '🎤';
     b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', vcToggle);
     const p = document.createElement('div'); p.id = 'vcPanel'; p.className = 'hidden';
-    p.innerHTML = '<div class="vchd"><b id="vcStat">🎤 พูดได้เลย</b><span class="sp"></span><span id="vcPriv" class="b ok" style="font-size:11px">🔒</span><button type="button" class="sm" id="vcTtsBtn" onclick="vcTtsToggle()">🔊</button><button type="button" class="sm" id="vcHelpBtn">❓ วิธีพูด</button><button type="button" class="sm" id="vcClose">✕</button></div><div id="vcTxt" class="vctxt"></div><div id="vcTime" class="small mut vctime"></div><div id="vcAsk"></div><div id="vcRes" class="small"></div><div id="vcHelp" class="hidden small"></div>';
+    p.innerHTML = '<div class="vchd"><b id="vcStat">🎤 พูดได้เลย</b><span class="sp"></span><span id="vcPriv" class="b ok" style="font-size:11px;cursor:pointer" onclick="vcPrivTap()">🔒</span><button type="button" class="sm" id="vcTtsBtn" onclick="vcTtsToggle()">🔊</button><button type="button" class="sm" id="vcHelpBtn">❓ วิธีพูด</button><button type="button" class="sm" id="vcClose">✕</button></div><div id="vcTxt" class="vctxt"></div><div id="vcTime" class="small mut vctime"></div><div id="vcAsk"></div><div id="vcRes" class="small"></div><div id="vcHelp" class="hidden small"></div>';
     document.body.appendChild(p); document.body.appendChild(b);
     p.addEventListener('mousedown', e => { if (e.target.tagName === 'BUTTON') e.preventDefault(); });
     $('vcClose').onclick = () => { if (askFin) askFin(null); if (TTS) speechSynthesis.cancel(); vcStop(); p.classList.add('hidden'); helpOpen = false; };
@@ -2331,8 +2332,8 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   function stat(t) { ui(); $('vcStat').textContent = t; }
   function autoHide() { clearTimeout(hideT); hideT = setTimeout(() => { if (!listening && !helpOpen) $('vcPanel').classList.add('hidden'); }, 9000); }
 
-  window.vcToggle = function () { if (askFin) { askFin(null); return; } if (TTS) speechSynthesis.cancel(); listening ? vcStop() : vcStart(); };
-  window.vcStop = function () { if (rec) try { rec.stop(); } catch (e) { } };
+  window.vcToggle = function () { if (askFin) { askFin(null); return; } if (TTS) speechSynthesis.cancel(); (listening || sess) ? vcStop() : vcStart(); };
+  window.vcStop = function () { sess = false; if (rec) try { rec.stop(); } catch (e) { } };
   window.vcStart = function () {
     ui(); panel(true); $('vcRes').innerHTML = ''; $('vcTxt').textContent = '';
     if (!SR) { stat('⚠️ เบราว์เซอร์นี้ไม่รองรับการพูด'); $('vcRes').innerHTML = 'ใช้ <b>Google Chrome</b> หรือ <b>Microsoft Edge</b> (คอมพิวเตอร์ / Android) หรือ Safari บน iPhone/iPad'; return; }
@@ -2340,10 +2341,11 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     if (localReady !== 'available') { checkLocal().then(st => { privBadge(); if (st === 'available' || cloudOK()) startRec(); else { stat('🔒 ยังไม่ได้เริ่มฟัง'); privacyHelp(); } }); return; }
     startRec();
   };
-  function startRec() {
+  function startRec(again) {
+    if (!again) { sess = true; fatal = false; clearTimeout(silT); clearTimeout(maxT); silT = maxT = null; }
     rec = makeRec(); rec.interimResults = true; rec.continuous = !ANDROID; rec.maxAlternatives = 1;
-    segCount = 0; gotFinal = false; interimTxt = '';
-    rec.onstart = () => { listening = true; armSilence(); const mx = maxSec(); maxT = setTimeout(() => { if (listening) { autoOff = 'เปิดครบ ' + secTxt(mx); vcStop(); } }, mx * 1000); $('vcFab').classList.add('on'); stat(target ? '🎤 กำลังฟัง… (กรอกช่อง "' + cleanLabel(labelOf(target)) + '")' : '🎤 กำลังฟัง… พูดชื่อช่องตามด้วยค่า'); if (helpOpen) showHelp(); };
+    if (!again) segCount = 0; gotFinal = false; interimTxt = '';
+    rec.onstart = () => { listening = true; if (again) { $('vcFab').classList.add('on'); return; } armSilence(); const mx = maxSec(); maxT = setTimeout(() => { if (listening || sess) { autoOff = 'เปิดครบ ' + secTxt(mx); vcStop(); } }, mx * 1000); $('vcFab').classList.add('on'); stat(target ? '🎤 กำลังฟัง… (กรอกช่อง "' + cleanLabel(labelOf(target)) + '")' : '🎤 กำลังฟัง… พูดชื่อช่องตามด้วยค่า'); if (helpOpen) showHelp(); };
     rec.onresult = ev => {
       armSilence(); let interim = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -2354,21 +2356,23 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     };
     rec.onerror = e => {
       const m = { 'not-allowed': '⚠️ ไม่ได้รับอนุญาตใช้ไมโครโฟน — กดอนุญาตไมค์ที่แถบที่อยู่ (ต้องเปิดผ่าน https หรือ localhost)', 'service-not-allowed': '🔒 ยังฟังเสียงในเครื่องไม่ได้ — ต้องดาวน์โหลดชุดภาษาไทยก่อน', 'network': '⚠️ ต้องต่ออินเทอร์เน็ต — Chrome ส่งเสียงไปแปลงเป็นข้อความที่เซิร์ฟเวอร์', 'no-speech': '🤫 ไม่ได้ยินเสียง ลองกด 🎤 แล้วพูดใหม่', 'audio-capture': '⚠️ ไม่พบไมโครโฟน' }[e.error];
-      if (m) stat(m); if (e.error === 'service-not-allowed') { localReady = null; checkLocal().then(privacyHelp); }
+      if (e.error !== 'no-speech' && e.error !== 'aborted') fatal = true; if (m && (fatal || !sess)) stat(m); if (e.error === 'service-not-allowed') { localReady = null; checkLocal().then(privacyHelp); }
     };
-    rec.onend = () => { listening = false; clearTimeout(silT); clearTimeout(maxT); $('vcFab').classList.remove('on'); if (autoOff) { const why = autoOff; autoOff = ''; setTimeout(() => stat('⏹️ ปิดไมค์อัตโนมัติแล้ว (' + why + ')'), 0); } if (!gotFinal && interimTxt) handle(interimTxt); if (/กำลังฟัง/.test($('vcStat').textContent)) stat(segCount ? '✔️ เสร็จแล้ว — กด 🎤 เพื่อพูดต่อ' : '🎤 หยุดฟังแล้ว'); autoHide(); };
+    rec.onend = () => { listening = false; if (!gotFinal && interimTxt) { handle(interimTxt); interimTxt = ''; }
+      if (sess && !fatal && !autoOff && !askFin && !(window.speechSynthesis && speechSynthesis.speaking)) { setTimeout(() => { if (sess) startRec(true); }, 120); return; }
+      sess = false; clearTimeout(silT); clearTimeout(maxT); $('vcFab').classList.remove('on'); if (autoOff) { const why = autoOff; autoOff = ''; setTimeout(() => stat('⏹️ ปิดไมค์อัตโนมัติแล้ว (' + why + ')'), 0); } if (!gotFinal && interimTxt) handle(interimTxt); if (/กำลังฟัง/.test($('vcStat').textContent)) stat(segCount ? '✔️ เสร็จแล้ว — กด 🎤 เพื่อพูดต่อ' : '🎤 หยุดฟังแล้ว'); autoHide(); };
     try { rec.start(); } catch (e) { stat('⚠️ เริ่มฟังไม่ได้: ' + e.message); }
   }
-  let silT = null, maxT = null, autoOff = '';
+  let silT = null, maxT = null, autoOff = '', sess = false, fatal = false;
   const getNum = (k, d) => { try { const v = +localStorage.getItem(k); return v > 0 ? v : d; } catch (e) { return d; } };
   const silSec = () => getNum('vcSil', 10), maxSec = () => getNum('vcMax', 60);
   const secTxt = n => n >= 60 ? (n / 60) + ' นาที' : n + ' วินาที';
-  window.vcSetTime = function (k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { } if (listening) armSilence(); timeRow(); if (helpOpen) showHelp(); };
+  window.vcSetTime = function (k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { } if (listening || sess) armSilence(); timeRow(); if (helpOpen) showHelp(); };
   function timeRow() {
     const el = $('vcTime'); if (!el) return; const o = (arr, cur) => arr.map(n => '<option value="' + n + '"' + (n === cur ? ' selected' : '') + '>' + secTxt(n) + '</option>').join('');
     el.innerHTML = '⏱️ ปิดไมค์เมื่อเงียบ <select onchange="vcSetTime(\'vcSil\',this.value)">' + o([5, 10, 15, 20, 30, 45, 60], silSec()) + '</select> · เปิดนานสุด <select onchange="vcSetTime(\'vcMax\',this.value)">' + o([30, 60, 120, 180, 300, 600], maxSec()) + '</select>';
   }
-  function armSilence() { clearTimeout(silT); const n = silSec(); silT = setTimeout(() => { if (listening) { autoOff = 'เงียบ ' + secTxt(n); vcStop(); } }, n * 1000); }
+  function armSilence() { clearTimeout(silT); const n = silSec(); silT = setTimeout(() => { if (listening || sess) { autoOff = 'เงียบ ' + secTxt(n); vcStop(); } }, n * 1000); }
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); vcToggle(); } });
 
   /* ---------- ข้อความ: ตัวเลขไทย / ตัวอักษรอังกฤษที่อ่านเป็นไทย ---------- */
