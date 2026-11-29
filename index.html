@@ -2342,12 +2342,13 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     startRec();
   };
   function startRec(again) {
-    if (!again) { sess = true; fatal = false; clearTimeout(silT); clearTimeout(maxT); silT = maxT = null; }
+    if (!again) { sess = true; fatal = false; quick = 0; clearTimeout(silT); clearTimeout(maxT); silT = maxT = null; }
+    recT0 = Date.now(); let heard = false;
     rec = makeRec(); rec.interimResults = true; rec.continuous = !ANDROID; rec.maxAlternatives = 1;
     if (!again) segCount = 0; gotFinal = false; interimTxt = '';
     rec.onstart = () => { listening = true; if (again) { $('vcFab').classList.add('on'); return; } armSilence(); const mx = maxSec(); maxT = setTimeout(() => { if (listening || sess) { autoOff = 'เปิดครบ ' + secTxt(mx); vcStop(); } }, mx * 1000); $('vcFab').classList.add('on'); stat(target ? '🎤 กำลังฟัง… (กรอกช่อง "' + cleanLabel(labelOf(target)) + '")' : '🎤 กำลังฟัง… พูดชื่อช่องตามด้วยค่า'); if (helpOpen) showHelp(); };
     rec.onresult = ev => {
-      armSilence(); let interim = '';
+      heard = true; quick = 0; armSilence(); let interim = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const r = ev.results[i], t = r[0].transcript;
         if (r.isFinal) { gotFinal = true; interim = ''; handle(t); } else interim += t;
@@ -2355,15 +2356,17 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
       interimTxt = interim; if (interim) $('vcTxt').innerHTML = '<span class="mut">' + esc(interim) + '…</span>';
     };
     rec.onerror = e => {
-      const m = { 'not-allowed': '⚠️ ไม่ได้รับอนุญาตใช้ไมโครโฟน — กดอนุญาตไมค์ที่แถบที่อยู่ (ต้องเปิดผ่าน https หรือ localhost)', 'service-not-allowed': '🔒 ยังฟังเสียงในเครื่องไม่ได้ — ต้องดาวน์โหลดชุดภาษาไทยก่อน', 'network': '⚠️ ต้องต่ออินเทอร์เน็ต — Chrome ส่งเสียงไปแปลงเป็นข้อความที่เซิร์ฟเวอร์', 'no-speech': '🤫 ไม่ได้ยินเสียง ลองกด 🎤 แล้วพูดใหม่', 'audio-capture': '⚠️ ไม่พบไมโครโฟน' }[e.error];
-      if (e.error !== 'no-speech' && e.error !== 'aborted') fatal = true; if (m && (fatal || !sess)) stat(m); if (e.error === 'service-not-allowed') { localReady = null; checkLocal().then(privacyHelp); }
+      const m = { 'not-allowed': '⚠️ ไม่ได้รับอนุญาตใช้ไมโครโฟน — กดอนุญาตไมค์ที่แถบที่อยู่ (ต้องเปิดผ่าน https หรือ localhost)', 'service-not-allowed': '🔒 ยังฟังเสียงในเครื่องไม่ได้ — ต้องดาวน์โหลดชุดภาษาไทยก่อน', 'network': '⚠️ ต้องต่ออินเทอร์เน็ต — Chrome ส่งเสียงไปแปลงเป็นข้อความที่เซิร์ฟเวอร์', 'no-speech': '🤫 ไม่ได้ยินเสียง ลองกด 🎤 แล้วพูดใหม่', 'audio-capture': '⚠️ ไม่พบไมโครโฟน — ตรวจว่าเสียบไมค์แล้ว', 'aborted': '⚠️ ไมค์ถูกหยุด — อาจมีโปรแกรมหรือแท็บอื่นใช้ไมค์อยู่ ปิดแล้วกด 🎤 ใหม่', 'language-not-supported': '⚠️ เครื่องนี้ยังไม่รองรับภาษาไทย' }[e.error];
+      lastErr = e.error; if (e.error !== 'no-speech') fatal = true; if (m && (fatal || !sess)) stat(m); if (e.error === 'service-not-allowed') { localReady = null; checkLocal().then(privacyHelp); }
     };
     rec.onend = () => { listening = false; if (!gotFinal && interimTxt) { handle(interimTxt); interimTxt = ''; }
-      if (sess && !fatal && !autoOff && !askFin && !(window.speechSynthesis && speechSynthesis.speaking)) { setTimeout(() => { if (sess) startRec(true); }, 120); return; }
+      if (!heard && Date.now() - recT0 < 2500 && lastErr !== 'no-speech') quick++; lastErr = '';
+      if (quick >= 3 && sess) { sess = false; stat('⚠️ ไมค์ไม่รับเสียง — ตรวจว่าเสียบไมโครโฟน/เลือกไมค์ถูกตัว แล้วกด 🎤 ใหม่'); }
+      if (sess && !fatal && !autoOff && !askFin && !(window.speechSynthesis && speechSynthesis.speaking)) { setTimeout(() => { if (sess) startRec(true); }, quick ? 600 : 150); return; }
       sess = false; clearTimeout(silT); clearTimeout(maxT); $('vcFab').classList.remove('on'); if (autoOff) { const why = autoOff; autoOff = ''; setTimeout(() => stat('⏹️ ปิดไมค์อัตโนมัติแล้ว (' + why + ')'), 0); } if (!gotFinal && interimTxt) handle(interimTxt); if (/กำลังฟัง/.test($('vcStat').textContent)) stat(segCount ? '✔️ เสร็จแล้ว — กด 🎤 เพื่อพูดต่อ' : '🎤 หยุดฟังแล้ว'); autoHide(); };
     try { rec.start(); } catch (e) { stat('⚠️ เริ่มฟังไม่ได้: ' + e.message); }
   }
-  let silT = null, maxT = null, autoOff = '', sess = false, fatal = false;
+  let silT = null, maxT = null, autoOff = '', sess = false, fatal = false, quick = 0, recT0 = 0, lastErr = '';
   const getNum = (k, d) => { try { const v = +localStorage.getItem(k); return v > 0 ? v : d; } catch (e) { return d; } };
   const silSec = () => getNum('vcSil', 10), maxSec = () => getNum('vcMax', 60);
   const secTxt = n => n >= 60 ? (n / 60) + ' นาที' : n + ' วินาที';
