@@ -2333,7 +2333,9 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   function autoHide() { clearTimeout(hideT); hideT = setTimeout(() => { if (!listening && !helpOpen) $('vcPanel').classList.add('hidden'); }, 9000); }
 
   window.vcToggle = function () { if (askFin) { askFin(null); return; } if (TTS) speechSynthesis.cancel(); (listening || sess) ? vcStop() : vcStart(); };
-  window.vcStop = function () { sess = false; if (rec) try { rec.stop(); } catch (e) { } };
+  window.vcStop = function () { sess = false; if (rec) { try { rec.stop(); } catch (e) { } forceEnd(rec, 1200); } else $('vcFab').classList.remove('on'); };
+  // ถ้า Chrome ค้าง (กดหยุดแล้วไม่ยอมปิด) — บังคับปิดเองหลังรอสักครู่ ปุ่มจะไม่ค้างแดง
+  function forceEnd(r, wait) { setTimeout(() => { if (r._ended) return; try { r.abort(); } catch (e) { } setTimeout(() => { if (!r._ended && r.onend) r.onend(); }, 600); }, wait); }
   window.vcStart = function () {
     ui(); panel(true); $('vcRes').innerHTML = ''; $('vcTxt').textContent = '';
     if (!SR) { stat('⚠️ เบราว์เซอร์นี้ไม่รองรับการพูด'); $('vcRes').innerHTML = 'ใช้ <b>Google Chrome</b> หรือ <b>Microsoft Edge</b> (คอมพิวเตอร์ / Android) หรือ Safari บน iPhone/iPad'; return; }
@@ -2345,6 +2347,9 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     if (!again) { sess = true; fatal = false; quick = 0; idleRow = 0; clearTimeout(silT); clearTimeout(maxT); silT = maxT = null; }
     recT0 = Date.now(); let heard = false;
     rec = makeRec(); rec.interimResults = true; rec.continuous = !ANDROID; rec.maxAlternatives = 1;
+    const me = rec; let gotAudio = false; me.onaudiostart = () => { gotAudio = true; };
+    // เฝ้าดู: ถ้า 6 วินาทียังไม่มีเสียงจากไมค์เข้ามาเลย = ไมค์ไม่ทำงาน → หยุดและบอกผู้ใช้ (ไม่กระพริบค้าง)
+    const wd = setTimeout(() => { if (me._ended || gotAudio || rec !== me) return; fatal = true; sess = false; stat('⚠️ ไมค์ไม่ส่งเสียงเข้ามา — ตรวจว่ามีไมโครโฟน/เสียบหูฟังที่มีไมค์ และ Chrome เลือกไมค์ถูกตัว แล้วกด 🎤 ใหม่'); forceEnd(me, 0); }, 6000);
     if (!again) segCount = 0; gotFinal = false; interimTxt = '';
     rec.onstart = () => { listening = true; if (again) { $('vcFab').classList.add('on'); return; } armSilence(); const mx = maxSec(); maxT = setTimeout(() => { if (listening || sess) { autoOff = 'เปิดครบ ' + secTxt(mx); vcStop(); } }, mx * 1000); $('vcFab').classList.add('on'); stat(target ? '🎤 กำลังฟัง… (กรอกช่อง "' + cleanLabel(labelOf(target)) + '")' : '🎤 กำลังฟัง… พูดชื่อช่องตามด้วยค่า'); if (helpOpen) showHelp(); };
     rec.onresult = ev => {
@@ -2359,7 +2364,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
       const m = { 'not-allowed': '⚠️ ไม่ได้รับอนุญาตใช้ไมโครโฟน — กดอนุญาตไมค์ที่แถบที่อยู่ (ต้องเปิดผ่าน https หรือ localhost)', 'service-not-allowed': '🔒 ยังฟังเสียงในเครื่องไม่ได้ — ต้องดาวน์โหลดชุดภาษาไทยก่อน', 'network': '⚠️ ต้องต่ออินเทอร์เน็ต — Chrome ส่งเสียงไปแปลงเป็นข้อความที่เซิร์ฟเวอร์', 'no-speech': '🤫 ไม่ได้ยินเสียง ลองกด 🎤 แล้วพูดใหม่', 'audio-capture': '⚠️ ไม่พบไมโครโฟน — ตรวจว่าเสียบไมค์แล้ว', 'aborted': '⚠️ ไมค์ถูกหยุด — อาจมีโปรแกรมหรือแท็บอื่นใช้ไมค์อยู่ ปิดแล้วกด 🎤 ใหม่', 'language-not-supported': '⚠️ เครื่องนี้ยังไม่รองรับภาษาไทย' }[e.error];
       lastErr = e.error; if (e.error !== 'no-speech') fatal = true; if (m && (fatal || !sess)) stat(m); if (e.error === 'service-not-allowed') { localReady = null; checkLocal().then(privacyHelp); }
     };
-    rec.onend = () => { listening = false; if (!gotFinal && interimTxt) { handle(interimTxt); interimTxt = ''; }
+    rec.onend = () => { if (me._ended) return; me._ended = true; clearTimeout(wd); if (rec !== me) return; listening = false; if (!gotFinal && interimTxt) { handle(interimTxt); interimTxt = ''; }
       if (!heard && Date.now() - recT0 < 2500 && lastErr !== 'no-speech') quick++;
       idleRow = heard ? 0 : idleRow + 1; lastErr = '';
       // Android: เปิดไมค์ใหม่ทุกครั้งมีเสียง "ตึ๊ด" — ถ้าเงียบ 2 รอบติดกัน (~10-15 วิ) ให้หยุด ไม่ต้องวนต่อ
