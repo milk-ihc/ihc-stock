@@ -2645,6 +2645,25 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     $('vcRes').innerHTML = done.join(' ') || '<span class="mut">ไม่พบช่องที่ตรงกับคำพูด — กด ❓ วิธีพูด เพื่อดูชื่อช่องที่ใช้ได้</span>';
     if (helpOpen) showHelp();
   }
+  // ชื่อเครื่องวัดอุณหภูมิ: ฟังผิดเล็กน้อย/สะกดต่าง (บล็อก/บล็อค/บล้อค/block) ก็ยังจับคู่ได้
+  const DEVW = [[/บล[็้๊]?[อo]?[กค]|บล็อก|บล๊อค/g, 'block'], [/แอนต[ิี]้?บอด[ีี้]้?|แอนติบอดี้?/g, 'antibody'], [/วอเตอร์\s*บา[ธทต]|อ่างน้ำ(?:ร้อน)?/g, 'waterbath'], [/ฟรี[ซส]เซอร์|ช่องแช่แข็ง|ตู้แช่แข็ง/g, 'freezer'], [/รีเอเจนท์|รีเอเจนต์|น้ำยา/g, 'reagent'], [/ไอเอชซี/g, 'ihc'], [/สไลด์/g, 'slide']];
+  function devNorm(x) { let s = lc(normNum(String(x))).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, ''); DEVW.forEach(([re, en]) => { s = s.replace(re, en); }); return s.replace(/[\s\-_.()°]/g, '').replace(/(อุณหภูมิ|ค่า|ตู้ที่|เครื่อง)/g, ''); }
+  function devFix(t, F, done) {
+    const D = F.filter(f => f.el.closest && f.el.closest('.tbox') && !/^ta_/.test(f.el.id)); if (!D.length) return t;
+    const dn = D.map(f => ({ f, n: devNorm(f.clean) }));
+    let miss = [];
+    t = t.replace(/([^\d]*?)(-?\d+(?:\.\d+)?)(\s*(?:องศา(?:เซลเซียส)?|°\s*c?|ซี)?)/gi, (all, name, num, unit) => {
+      const raw = name.replace(/^\s*(และ|กับ|แล้วก็|ส่วน)\s*/, '').trim(); if (!raw) return all;
+      const c = compact(raw), c2 = c + num; if (D.some(f => f.kws.some(k => { k = k.replace('+', ''); return c.includes(k) || c2.endsWith(k); }))) return all; // ตรงอยู่แล้ว
+      const q = devNorm(raw); if (q.length < 2) return all;
+      const sc = dn.map(d => { let v = 1 - lev(q, d.n) / Math.max(q.length, d.n.length); if (d.n.includes(q) || q.includes(d.n)) v = Math.max(v, 0.85); return { d, v }; }).sort((a, b) => b.v - a.v);
+      const tie = sc[1] && sc[0].v - sc[1].v < 0.08 && !(sc[0].d.n === q);
+      if (sc[0].v >= 0.6 && !tie) return ' ' + sc[0].d.f.clean + ' ' + num + ' ';
+      miss.push(raw); return all;
+    });
+    if (miss.length) done.push('<span class="b warn">ไม่รู้ว่า "' + esc(miss[0]) + '" คือเครื่องไหน — พูดชื่อตามนี้: ' + D.map(f => esc(f.clean)).join(', ') + '</span>');
+    return t;
+  }
   function fill(t, F, done) {
     // เติมคำนำหน้าให้รูปแบบที่พูดลอยๆ: "2 ขวด", "7 มล.", "5 เทส"
     const has = re => F.some(f => re.test(f.clean));
@@ -2654,6 +2673,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     if (has(/จำนวนดวง/)) t = t.replace(/(\d+)\s*ดวง/g, ' จำนวนดวง $1 ');
     if (has(/ปริมาตรขวด/)) t = t.replace(/(\d+(?:\.\d+)?)\s*(มล\.?|มิลลิลิตร|มิลลิ|ml|ซีซี|cc|ไมโครลิตร|ไมโคร|µl|ul)(?![ก-๙a-z])/gi, ' ปริมาตรขวด $1 $2 ');
     if (has(/ราคา/)) t = t.replace(/(\d+(?:\.\d+)?)\s*บาท/g, ' ราคา $1 ');
+    t = devFix(t, F, done);
     // ตำแหน่งคำในข้อความแบบตัดช่องว่าง
     const map = []; let cs = ''; for (let i = 0; i < t.length; i++) if (!/\s/.test(t[i])) { map.push(i); cs += t[i].toLowerCase(); }
     const hits = [];
@@ -2790,7 +2810,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   }
 
   /* ----- ถามข้อมูล (ตอบเป็นเสียง) ----- */
-  const QW = /เท่าไหร่|เท่าไร|กี่|หรือยัง|หรือเปล่า|อะไรบ้าง|ที่ไหน|ตรงไหน|เมื่อไหร่|เมื่อไร|วันไหน|(บ้าง|ไหม|มั้ย|ยัง)\s*(ครับ|ค่ะ|คะ|คับ|จ๊ะ)?\s*$/;
+  const QW = /เท่าไหร่|ไว้ไหน|อยู่ไหน|เท่าไร|กี่|หรือยัง|หรือเปล่า|อะไร|ผ่านไหม|ผ่านมั้ย|(หรอ|เหรอ)\s*$|ที่ไหน|ตรงไหน|เมื่อไหร่|เมื่อไร|วันไหน|(บ้าง|ไหม|มั้ย|ยัง)\s*(ครับ|ค่ะ|คะ|คับ|จ๊ะ)?\s*$/;
   const listTxt = (arr, n) => arr.slice(0, n).join(', ') + (arr.length > n ? ' และอีก ' + (arr.length - n) + ' รายการ' : '');
   function thDate(iso) { if (!iso) return '-'; const [y, m, d] = iso.split('-').map(Number); return d + ' ' + TH_MONTH[m - 1] + ' ' + (y + 543); }
   function answer(t) {
@@ -2800,13 +2820,29 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
       const td = todayISO();
       return 'อุณหภูมิวันนี้: ' + db.settings.devices.map(d => { const r = db.temps.filter(x => x.dev === d.id && x.date === td).sort((a, b) => (a.time || '').localeCompare(b.time || '')).pop(); return d.name + (r ? ' ' + r.temp + ' องศา เวลา ' + r.time + (tempOk(r) ? ' ปกติ' : ' นอกเกณฑ์') : ' ยังไม่ได้บันทึก'); }).join(', ');
     }
-    const rest = normNum(t).replace(/เหลือ|อีก|กี่|เทสต์|เทส|tests?|ขวด|เท่าไหร่|เท่าไร|มีไหม|มี|ไหม|มั้ย|หมดอายุ|ใกล้|เมื่อไหร่|เมื่อไร|วันไหน|อยู่|เก็บ|ที่ไหน|ตรงไหน|สต็อก|สถานะ|เช็ค|เช็ก|ตรวจสอบ|ขอดู|ของ|ครับ|ค่ะ|คะ|คับ|ตัว|น้ำยา|แอนติบอดี้?|พร้อมใช้|ใช้ได้|ล็อต|ลอต|lot|อะไร|บ้าง|หรือยัง|หรือเปล่า|ยัง|แล้ว|ต้อง|สั่งซื้อ|สั่ง|รอ|คิวซี|qc|เปิด|ไม่|ได้/gi, ' ').replace(/\s+/g, ' ').trim();
+    const rest = normNum(t).replace(/เหลือ|อีก|กี่|เทสต์|เทส|tests?|ขวด|เท่าไหร่|เท่าไร|มีไหม|มี|ไหม|มั้ย|หมดอายุ|ใกล้|เมื่อไหร่|เมื่อไร|วันไหน|อยู่|เก็บ|ที่ไหน|ตรงไหน|สต็อก|สถานะ|เช็ค|เช็ก|ตรวจสอบ|ขอดู|ของ|ครับ|ค่ะ|คะ|คับ|ตัว|น้ำยา|แอนติบอดี้?|พร้อมใช้|ใช้ได้|ล็อต|ลอต|lot|อะไร|บ้าง|หรือยัง|หรือเปล่า|ยัง|แล้ว|ต้อง|สั่งซื้อ|สั่ง|รอ|คิวซี|qc|เปิด|ไม่|ได้|ไดลูชั่น|ไดลูชัน|ไดลู|dilution|เจือจาง|คอนโทรล|control|ชิ้นเนื้อ|ควบคุม|บล็อก|บล็อค|block|ผล|ผ่าน|ล่าสุด|ครั้งก่อน|ตอนนี้|ปัจจุบัน|ใช้|ที่|เท่า|ไร|ไหน|หรอ|เหรอ|อัน|แต่ละ|ทุก|คือ|หมายถึง|ไว้|วาง|ใส่|antibody/gi, ' ').replace(/\s+/g, ' ').trim();
     const a = rest.length >= 2 ? findAbVoice(rest) : null;
     if (a) {
       const s = summary(a), bs = db.bottles.filter(b => b.abId === a.id && live(b));
       if (/หมดอายุ|เมื่อไหร่|เมื่อไร|วันไหน/.test(c)) { const ex = bs.filter(b => b.exp).sort((x, y) => x.exp.localeCompare(y.exp)); return ex.length ? a.name + ' ขวดที่หมดอายุก่อนคือ Lot ' + ex[0].lot + ' หมดอายุ ' + thDate(ex[0].exp) + (isExp(ex[0]) ? ' ซึ่งหมดอายุแล้ว' : '') + (ex.length > 1 ? ' จากทั้งหมด ' + ex.length + ' ขวด' : '') : a.name + ' ไม่มีขวดที่ระบุวันหมดอายุ'; }
-      if (/ที่ไหน|ตรงไหน|เก็บ|อยู่/.test(c)) { const sh = [...new Set(bs.map(b => b.shelf).filter(Boolean))]; return sh.length ? a.name + ' เก็บอยู่ที่ ' + sh.join(', ') : a.name + ' ยังไม่ได้ระบุที่เก็บ'; }
+      if (/ที่ไหน|ตรงไหน|เก็บ|อยู่|วาง|ไว้ไหน/.test(c)) { const sh = [...new Set(bs.map(b => b.shelf).filter(Boolean))]; return sh.length ? a.name + ' เก็บอยู่ที่ ' + sh.join(', ') : a.name + ' ยังไม่ได้ระบุที่เก็บ'; }
       if (/ล็อต|ลอต|lot/i.test(c)) { const lots = [...new Set(bs.map(b => b.lot).filter(Boolean))]; return lots.length ? a.name + ' มี Lot ' + lots.join(', ') : a.name + ' ไม่มีขวดในคลัง'; }
+      if (/ไดลู|dilution|เจือจาง/i.test(c)) {
+        const rd = bs.filter(b => b.status === 'ready'), ds = [...new Set(rd.map(b => b.dil).filter(Boolean))];
+        if (a.type === 'RTU' && !ds.length) return a.name + ' เป็นแบบ RTU พร้อมใช้ ไม่ต้องเจือจาง';
+        if (ds.length) return a.name + ' ตอนนี้ใช้ Dilution ' + ds.map(d => d + ' (Lot ' + rd.filter(b => b.dil === d).map(b => b.lot).join(', ') + ')').join(' และ ') + (a.dil && !ds.includes(a.dil) ? '. ค่าในทะเบียนคือ ' + a.dil : '');
+        return a.name + (a.dil ? ' ค่า Dilution ในทะเบียนคือ ' + a.dil + ' แต่ยังไม่มีขวดที่เปิดใช้' : ' ยังไม่ได้ระบุ Dilution และยังไม่มีขวดที่ผ่าน QC');
+      }
+      if (/คอนโทรล|control|ชิ้นเนื้อควบคุม|ตัวควบคุม/i.test(c)) {
+        const cb = typeof blocksFor === 'function' ? blocksFor(a.id, true) : [];
+        let m = a.name + (a.control ? ' ใช้เนื้อเยื่อ control คือ ' + a.control : ' ยังไม่ได้ระบุเนื้อเยื่อ control');
+        m += cb.length ? '. มีบล็อกในทะเบียน ' + cb.length + ' บล็อก: ' + listTxt(cb.map(x => x.code + (x.tissue ? ' ' + x.tissue : '') + (x.shelf ? ' เก็บที่ ' + x.shelf : '')), 4) : '. ยังไม่มี Control Block ในทะเบียน';
+        return m;
+      }
+      if (/คิวซี|qc/i.test(c) && !/รอ|ยังไม่/.test(c)) {
+        const q = (db.qc || []).filter(x => x.abId === a.id).sort((x, y) => (x.date + (x.createdAt || '')).localeCompare(y.date + (y.createdAt || ''))).pop();
+        return q ? a.name + ' QC ล่าสุด Lot ' + q.lot + ' วันที่ ' + thDate(q.date) + ' ผล' + (q.result === 'Pass' ? 'ผ่าน' + (q.approved ? ' Dilution ' + q.approved : '') : 'ไม่ผ่าน') + (q.approver ? ' ผู้อนุมัติ ' + q.approver : '') : a.name + ' ยังไม่มีผล QC ในทะเบียน';
+      }
       let msg = a.name + ' พร้อมใช้ ' + (s.ready.length ? n0(s.rt) + (s.rUnknown ? ' กว่า' : '') + ' เทส จาก ' + s.ready.length + ' ขวด' : 'ไม่มีขวดที่เปิดใช้');
       if (s.stock.length) msg += ', สต็อกยังไม่เปิด ' + s.stock.length + ' ขวด' + (s.sUnknown ? '' : ' ประมาณ ' + n0(s.st) + ' เทส');
       msg += ', เกณฑ์ขั้นต่ำ ' + n0(s.min) + ' เทส';
@@ -2818,6 +2854,9 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     if (/หมดอายุ/.test(c)) { const bs = db.bottles.filter(b => b.status === 'ready' && isExp(b)); return bs.length ? 'ขวดที่หมดอายุแล้วแต่ยังใช้งาน ' + bs.length + ' ขวด: ' + listTxt([...new Set(bs.map(b => abName(b.abId)))], 8) : 'ไม่มีขวดที่หมดอายุแล้วแต่ยังใช้งาน'; }
     if (/สั่ง|ใกล้หมด|ของหมด|ไม่พอ|ต่ำกว่าเกณฑ์/.test(c)) { const L = db.abs.filter(x => summary(x).needOrder).map(x => x.name); return L.length ? 'ควรสั่งซื้อ ' + L.length + ' รายการ: ' + listTxt(L, 10) : 'ยังไม่มีรายการที่ต้องสั่งซื้อ'; }
     if (/รอqc|รอคิวซี|ยังไม่ได้qc|ยังไม่ได้ทำqc|ยังไม่เปิด|รอเปิด/i.test(c)) { const m = {}; db.bottles.filter(b => b.status === 'stock').forEach(b => { const n = abName(b.abId); m[n] = (m[n] || 0) + 1; }); const L = Object.keys(m).map(k => k + ' ' + m[k] + ' ขวด'); return L.length ? 'สต็อกยังไม่เปิดรอ QC ' + L.length + ' รายการ: ' + listTxt(L, 8) : 'ไม่มีขวดที่รอ QC'; }
+    if (/คอนโทรล|control|ชิ้นเนื้อควบคุม|ตัวควบคุม/i.test(c)) { const L = db.abs.filter(x => x.control).sort((x, y) => x.name.localeCompare(y.name)); return L.length ? 'control ของแต่ละ Antibody: ' + listTxt(L.map(x => x.name + ' ใช้ ' + x.control), 8) + (L.length > 8 ? '. ถามทีละตัวได้ เช่น control ของ ' + L[0].name + ' คืออะไร' : '') : 'ยังไม่ได้ระบุ control ในทะเบียน'; }
+    if (/ไดลู|dilution|เจือจาง/i.test(c)) { const L = db.abs.filter(x => db.bottles.some(b => b.abId === x.id && b.status === 'ready' && b.dil)).sort((x, y) => x.name.localeCompare(y.name)); return L.length ? 'Dilution ที่ใช้อยู่: ' + listTxt(L.map(x => x.name + ' ' + [...new Set(db.bottles.filter(b => b.abId === x.id && b.status === 'ready' && b.dil).map(b => b.dil))].join(' และ ')), 8) : 'ยังไม่มีขวดที่เปิดใช้พร้อม Dilution'; }
+    if (/คิวซี|qc/i.test(c) && /ไม่ผ่าน|fail|ตก/.test(c)) { const mo = todayISO().slice(0, 7), L = (db.qc || []).filter(x => x.result !== 'Pass' && (x.date || '').startsWith(mo)); return L.length ? 'เดือนนี้ QC ไม่ผ่าน ' + L.length + ' ครั้ง: ' + listTxt(L.map(x => abName(x.abId) + ' Lot ' + x.lot), 6) : 'เดือนนี้ไม่มี QC ที่ไม่ผ่าน'; }
     if (/ทั้งหมด|กี่ตัว|กี่รายการ/.test(c)) return 'ในทะเบียนมี Antibody ' + db.abs.length + ' รายการ ขวดที่ยังใช้งาน ' + db.bottles.filter(live).length + ' ขวด';
     return null;
   }
