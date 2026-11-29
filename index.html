@@ -2342,7 +2342,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     startRec();
   };
   function startRec(again) {
-    if (!again) { sess = true; fatal = false; quick = 0; clearTimeout(silT); clearTimeout(maxT); silT = maxT = null; }
+    if (!again) { sess = true; fatal = false; quick = 0; idleRow = 0; clearTimeout(silT); clearTimeout(maxT); silT = maxT = null; }
     recT0 = Date.now(); let heard = false;
     rec = makeRec(); rec.interimResults = true; rec.continuous = !ANDROID; rec.maxAlternatives = 1;
     if (!again) segCount = 0; gotFinal = false; interimTxt = '';
@@ -2360,13 +2360,16 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
       lastErr = e.error; if (e.error !== 'no-speech') fatal = true; if (m && (fatal || !sess)) stat(m); if (e.error === 'service-not-allowed') { localReady = null; checkLocal().then(privacyHelp); }
     };
     rec.onend = () => { listening = false; if (!gotFinal && interimTxt) { handle(interimTxt); interimTxt = ''; }
-      if (!heard && Date.now() - recT0 < 2500 && lastErr !== 'no-speech') quick++; lastErr = '';
+      if (!heard && Date.now() - recT0 < 2500 && lastErr !== 'no-speech') quick++;
+      idleRow = heard ? 0 : idleRow + 1; lastErr = '';
+      // Android: เปิดไมค์ใหม่ทุกครั้งมีเสียง "ตึ๊ด" — ถ้าเงียบ 2 รอบติดกัน (~10-15 วิ) ให้หยุด ไม่ต้องวนต่อ
+      if (ANDROID && sess && idleRow >= 2 && !autoOff) { sess = false; autoOff = 'ไม่ได้ยินเสียงพูด'; }
       if (quick >= 3 && sess) { sess = false; stat('⚠️ ไมค์ไม่รับเสียง — ตรวจว่าเสียบไมโครโฟน/เลือกไมค์ถูกตัว แล้วกด 🎤 ใหม่'); }
       if (sess && !fatal && !autoOff && !askFin && !(window.speechSynthesis && speechSynthesis.speaking)) { setTimeout(() => { if (sess) startRec(true); }, quick ? 600 : 150); return; }
       sess = false; clearTimeout(silT); clearTimeout(maxT); $('vcFab').classList.remove('on'); if (autoOff) { const why = autoOff; autoOff = ''; setTimeout(() => stat('⏹️ ปิดไมค์อัตโนมัติแล้ว (' + why + ')'), 0); } if (!gotFinal && interimTxt) handle(interimTxt); if (/กำลังฟัง/.test($('vcStat').textContent)) stat(segCount ? '✔️ เสร็จแล้ว — กด 🎤 เพื่อพูดต่อ' : '🎤 หยุดฟังแล้ว'); autoHide(); };
     try { rec.start(); } catch (e) { stat('⚠️ เริ่มฟังไม่ได้: ' + e.message); }
   }
-  let silT = null, maxT = null, autoOff = '', sess = false, fatal = false, quick = 0, recT0 = 0, lastErr = '';
+  let silT = null, maxT = null, autoOff = '', sess = false, fatal = false, quick = 0, idleRow = 0, recT0 = 0, lastErr = '';
   const getNum = (k, d) => { try { const v = +localStorage.getItem(k); return v > 0 ? v : d; } catch (e) { return d; } };
   const silSec = () => getNum('vcSil', 10), maxSec = () => getNum('vcMax', 60);
   const secTxt = n => n >= 60 ? (n / 60) + ' นาที' : n + ' วินาที';
