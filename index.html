@@ -503,6 +503,7 @@ const monthLabel = ym => TH_MONTH[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
 
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 function save() {
+  if (window._tabLocked) return;
   db._savedAt = new Date().toISOString(); let j = '';
   try { j = JSON.stringify(db); localStorage.setItem(LS, j); afterSave(j); cloudNote(); }
   catch (e) { if (j) afterSave(j); alert('บันทึกไม่สำเร็จ: พื้นที่เก็บข้อมูลของเบราว์เซอร์เต็ม (มักเกิดจากรูปภาพ QC) — กรุณาสำรองข้อมูล แล้วลบรูปภาพที่ไม่จำเป็น'); }
@@ -2231,14 +2232,34 @@ async function clReq(body, meta, xq) {
 }
 function cloudNote() { if (!cloudCfg() || cloud.applying) return; clearTimeout(cloud.pushT); cloud.pushT = setTimeout(() => cloudPush(), 2000); }
 function clSet(st, err) { cloud.st = st; cloud.err = err || ''; if (st === 'ok') cloud.at = nowHM(); updCloudUI(); }
+const CL_TRY = 'ihc_cloud_try';
+const clStableOf = d => JSON.stringify(d, (k, v) => k === '_savedAt' ? undefined : v);
+// ข้อมูลชนกันที่ "ไม่จริง": เช่น ส่งขึ้นคลาวด์สำเร็จแต่เน็ตหลุดก่อนได้คำตอบ (รอบหน้าเลยดูเหมือนมีเครื่องอื่นแก้)
+// → ดึงข้อมูลคลาวด์มาเทียบ ถ้าตรงกับที่เครื่องนี้เคยส่ง/ซิงค์ หรือตรงกับข้อมูลเครื่องนี้ = ไม่ได้ชนจริง ซิงค์ต่อได้เลย ไม่ต้องถาม
+async function cloudSelfHeal(meta) {
+  try {
+    const j = await clReq(null, false); if (!j || !j.data || !j.meta) return false;
+    const ch = clHash(clStableOf(j.data)), mine = clHash(clStable());
+    let tried = []; try { tried = JSON.parse(localStorage.getItem(CL_TRY) || '[]'); } catch (e) { }
+    const known = [mine, clSyncedHash()].concat(tried).filter(Boolean);
+    if (!known.includes(ch)) return false;
+    localStorage.setItem(CL_REV, String(j.meta.rev)); localStorage.setItem(CL_HASH, ch); localStorage.removeItem(CL_TRY);
+    return true;
+  } catch (e) { return false; }
+}
 async function cloudPush(force) {
+  if (window._tabLocked) return;
   if (!cloudCfg() || cloud.busy || cloud.applying) { if (cloud.busy) cloudNote(); return; }
   const h = clHash(clStable()); if (!force && h === clSyncedHash()) { if (cloud.st !== 'ok') clSet('ok'); return; }
   cloud.busy = true; clSet('busy');
   try {
+    { let tr = []; try { tr = JSON.parse(localStorage.getItem(CL_TRY) || '[]'); } catch (e) { } if (!Array.isArray(tr)) tr = []; if (!tr.includes(h)) tr.push(h); localStorage.setItem(CL_TRY, JSON.stringify(tr.slice(-10))); }   // จำข้อมูลที่เคยส่ง (กรณีส่งสำเร็จแต่ไม่ได้คำตอบ)
     const j = await clReq({ baseRev: clRev(), force: !!force, by: CUR || '', summary: clSummary(), data: db });
-    if (j.conflict) { cloud.last = j.meta; clSet('conflict'); cloudConflict(j.meta); }
-    else { localStorage.setItem(CL_REV, String(j.meta.rev)); localStorage.setItem(CL_HASH, h); clSet('ok'); }
+    if (j.conflict) {
+      if (await cloudSelfHeal(j.meta)) { cloud.busy = false; clSet('ok'); if (clDirty()) cloudNote(); return; }
+      cloud.last = j.meta; clSet('conflict'); cloudConflict(j.meta);
+    }
+    else { localStorage.setItem(CL_REV, String(j.meta.rev)); localStorage.setItem(CL_HASH, h); localStorage.removeItem(CL_TRY); clSet('ok'); }
   } catch (e) { clSet('err', e.message || String(e)); }
   cloud.busy = false;
 }
@@ -2246,12 +2267,13 @@ async function cloudApply(j) {
   const d = j.data; if (!d || !d.abs || !d.bottles) throw new Error('ข้อมูลบนคลาวด์ไม่ถูกต้อง');
   try { await idbSet('db_before_cloud', JSON.stringify(db)); } catch (e) { }
   cloud.applying = true;
-  try { db = d; localStorage.setItem(LS, JSON.stringify(db)); load(); localStorage.setItem(LS, JSON.stringify(db)); localStorage.setItem(CL_REV, String(j.meta.rev)); localStorage.setItem(CL_HASH, clHash(clStable())); idbSet('db', JSON.stringify(db)).catch(() => { }); }
+  try { db = d; localStorage.setItem(LS, JSON.stringify(db)); load(); localStorage.setItem(LS, JSON.stringify(db)); localStorage.setItem(CL_REV, String(j.meta.rev)); localStorage.setItem(CL_HASH, clHash(clStable())); localStorage.removeItem(CL_TRY); idbSet('db', JSON.stringify(db)).catch(() => { }); }
   finally { cloud.applying = false; }
   if (CUR && !(db.settings.users || []).some(u => u.name === CUR)) { CUR = ''; try { sessionStorage.removeItem(SS); } catch (e) { } renderUser(true); render(); showLogin(); } else render();
   clSet('ok');
 }
 async function cloudPull(auto) {
+  if (window._tabLocked) return;
   if (!cloudCfg() || cloud.busy || cloud.applying) return;
   cloud.busy = true; if (!auto) clSet('busy');
   try {
@@ -2261,7 +2283,10 @@ async function cloudPull(auto) {
       const ae = document.activeElement;
       if (auto && ((ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && !$('login').contains(ae)) || !$('modal').classList.contains('hidden'))) { cloud.busy = false; return; }
       const j = await clReq(null, false); await cloudApply(j); toast('☁️ อัปเดตข้อมูลจากอีกเครื่องแล้ว (' + clFmt(j.meta.savedAt) + ')');
-    } else { cloud.last = m.meta; clSet('conflict'); cloud.busy = false; cloudConflict(m.meta); return; }
+    } else {
+      if (await cloudSelfHeal(m.meta)) { cloud.busy = false; clSet('ok'); cloudNote(); return; }
+      cloud.last = m.meta; clSet('conflict'); cloud.busy = false; cloudConflict(m.meta); return;
+    }
   } catch (e) { clSet('err', e.message || String(e)); }
   cloud.busy = false;
 }
@@ -2270,6 +2295,7 @@ function cloudConflict(m) {
   openModal('☁️ ข้อมูลบนคลาวด์ถูกแก้ไขจากอีกเครื่อง',
     '<div class="alert warn">เครื่องนี้มีการแก้ไขที่ยังไม่ได้ส่งขึ้นคลาวด์ และมีการแก้ไขจากอีกเครื่องเกิดขึ้นพร้อมกัน — ต้องเลือกว่าจะใช้ข้อมูลชุดไหน</div>' +
     '<div class="small"><b>ข้อมูลบนคลาวด์:</b> บันทึกล่าสุด ' + clFmt(m.savedAt) + (m.by ? ' โดย ' + esc(m.by) : '') + (m.summary ? ' · ' + m.summary.abs + ' Antibody · ' + m.summary.bottles + ' ขวด · ใช้ ' + m.summary.usage + ' รายการ' : '') + '<br><b>เครื่องนี้:</b> ' + db.abs.length + ' Antibody · ' + db.bottles.length + ' ขวด · ใช้ ' + db.usage.length + ' รายการ</div>' +
+    '<div class="small" style="margin-top:8px">💡 ถ้าไม่มีใครใช้เครื่องอื่น มักเกิดจาก: เปิดโปรแกรมค้างไว้หลายแท็บ/หลายหน้าต่าง · เปิดจากคนละที่ (ลิงก์เว็บ กับไฟล์ในเครื่อง หรือคนละเบราว์เซอร์) · ให้เลือกชุดที่มีงานล่าสุดของคุณ (ดูจำนวนรายการด้านบน)</div>' +
     '<div class="small mut" style="margin-top:8px">ทั้งสองทางมีสำเนากันพลาด: ถ้าเลือกใช้คลาวด์ ข้อมูลเครื่องนี้จะเก็บสำเนาไว้ในเครื่อง · ถ้าเลือกทับคลาวด์ ระบบเก็บข้อมูลเดิมบนคลาวด์ไว้ในโฟลเดอร์สำรองของ Google Drive</div>',
     [{ label: '⬇️ ใช้ข้อมูลจากคลาวด์', cls: 'pri', fn: async () => { closeModal(); try { clSet('busy'); const j = await clReq(null, false); await cloudApply(j); toast('☁️ ใช้ข้อมูลจากคลาวด์แล้ว'); } catch (e) { clSet('err', e.message); } } },
      { label: '⬆️ ใช้ข้อมูลเครื่องนี้ทับคลาวด์', fn: async () => { closeModal(); await cloudPush(true); if (cloud.st === 'ok') toast('☁️ ส่งข้อมูลเครื่องนี้ขึ้นคลาวด์แล้ว'); } }]);
@@ -2354,6 +2380,20 @@ function refocus(id) { const e = $(id); if (e) { const sy = window.scrollY; try 
 function tick() { const d = new Date(); $('clock').textContent = '📅 ' + fmtD(todayISO()) + ' · ' + nowHM() + ' น.'; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { camStop(); closeModal(); } });
 try { history.replaceState({ t: 'dash', d: 0 }, '', '#dash'); } catch (e) { }
+/* ----- เปิดได้ทีละแท็บ: แท็บที่เปิดล่าสุดใช้งาน แท็บเก่าหยุดบันทึก/ซิงค์ (กันข้อมูลทับกันเองในเครื่องเดียว) ----- */
+(function () {
+  const TAB_ID = uid('TAB'), K = 'ihc_active_tab';
+  window.tabLock = function () {
+    if (window._tabLocked) return; window._tabLocked = true;
+    try { camStop(); } catch (e) { } try { window.vcStop && vcStop(); } catch (e) { }
+    const d = document.createElement('div'); d.id = 'tabLockOv';
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(20,24,32,.88);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:16px;line-height:1.6';
+    d.innerHTML = '<div style="max-width:420px"><div style="font-size:42px">🗂️</div><b>โปรแกรมถูกเปิดในแท็บ/หน้าต่างอื่นแล้ว</b><br>แท็บนี้หยุดบันทึกและหยุดซิงค์ เพื่อกันข้อมูลทับกันเอง<br><span style="opacity:.8;font-size:14px">ข้อมูลที่บันทึกไปแล้วไม่หาย — ใช้งานต่อที่แท็บใหม่ หรือปิดแท็บนี้</span><br><button type="button" class="pri" style="margin-top:14px;font-size:16px" onclick="location.reload()">↻ ใช้แท็บนี้แทน</button></div>';
+    document.body.appendChild(d);
+  };
+  try { localStorage.setItem(K, TAB_ID + '|' + Date.now()); } catch (e) { }
+  window.addEventListener('storage', e => { if (e.key === K && e.newValue && e.newValue.split('|')[0] !== TAB_ID) tabLock(); });
+})();
 load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
 (function () { let u = ''; try { u = sessionStorage.getItem(SS) || ''; } catch (e) { } if (u && db.settings.users.some(x => x.name === u)) { CUR = u; renderUser(); render(); } else { render(); showLogin(); } })();
 </script>
@@ -2747,7 +2787,17 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     return pool[0] || null;
   }
   function cutC(t, len) { let n = 0, cut = 0; for (let i = 0; i < t.length && n < len; i++) { if (!/\s/.test(t[i])) n++; cut = i + 1; } return t.slice(cut); }
+  // คำในชื่อหน้า ที่อาจพูดตามหลังคำสั่งไปหน้า → ตัดทิ้ง ไม่เอาไปกรอกช่อง (ไม่รวมหน้าทะเบียน/การใช้ เพราะคำว่า แอนติบอดี อาจเป็นชื่อช่องที่จะกรอกต่อ)
+  const TAB_WORDS = { plan: ['วางแผน', 'ต้นทุน', 'คาดการณ์', 'สั่งซื้อ'], qc: ['qc', 'คิวซี', 'dilution', 'ไดลูชั่น', 'ไดลูชัน', 'หาไดลูชั่น'], set: ['สำรอง', 'ตั้งค่า', 'แบ็คอัพ', 'แบ็กอัพ', 'backup'], temp: ['บันทึก', 'อุณหภูมิ'], cb: ['คอนโทรล', 'บล็อก', 'control', 'block'], dash: ['หน้าหลัก', 'แดชบอร์ด', 'dashboard', 'ภาพรวม'] };
+  function stripTabWords(rest, tab) {
+    const W = TAB_WORDS[tab]; if (!W) return rest;
+    let r = rest, prev;
+    do { prev = r; r = r.replace(/^[\s·\/,\-]*(?:และ|กับ)?[\s·\/,\-]*/, ''); for (const w of W) { if (r.toLowerCase().startsWith(w)) { r = r.slice(w.length); break; } } } while (r !== prev);
+    return r;
+  }
   function command(t, done) {
+    t = t.replace(/^\s*(?=(?:หน้า|เมนู)(?!หลัก$))/, 'ไป');   // "หน้าวางแผน…" = "ไปหน้าวางแผน…"
+    { const bare = compact(t).replace(/[^ก-๙a-z0-9]/gi, ''); const T = bare.length >= 4 && TABS.find(x => compact(x.th).replace(/[^ก-๙a-z0-9]/gi, '') === bare); if (T) t = 'ไปหน้า' + t; }   // พูดชื่อหน้าเต็ม ๆ เช่น "วางแผนต้นทุน"
     const c = compact(t);
     if (/^(ปิด|ปิดหน้าต่าง|ยกเลิก)$/.test(c)) { if (typeof camStop === 'function') camStop(); closeModal(); done.push('<span class="b blue">ปิดหน้าต่าง</span>'); return ''; }
     if (/^(ย้อนกลับ|กลับ)$/.test(c)) { goBack(); return ''; }
@@ -2772,8 +2822,8 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
       const already = curTab === tab && (!s || (sub[tab] || (tab === 'reg' ? 'abs' : '')) === s);
       navSay = (TABS.find(x => x.id === tab) || {}).th || tab; if (s && SUBNAME[s]) navSay += ' ' + SUBNAME[s]; navAlready = already;
       if (!already) { closeModal(); go(tab, s); done.push('<span class="b blue">ไปหน้า ' + esc((TABS.find(x => x.id === tab) || {}).th || tab) + (s && SUBNAME[s] ? ' › ' + SUBNAME[s] : '') + '</span>'); }
-      // ตัดคำสั่งออก แล้วกรอกส่วนที่เหลือต่อ
-      return cutC(t, mm[0].length);
+      // ตัดคำสั่งออก (รวมคำที่เหลือของชื่อหน้า เช่น "วางแผน ต้นทุน") แล้วกรอกส่วนที่เหลือต่อ
+      return stripTabWords(cutC(t, mm[0].length), tab);
     }
     return t;
   }
