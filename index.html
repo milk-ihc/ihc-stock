@@ -1084,14 +1084,42 @@ function readyBottles(abId) {
   return db.bottles.filter(b => b.abId === abId && b.status === 'ready' && b.remaining > 1e-9)
     .sort((x, y) => ((x.remaining < (x.vol || 0) - 1e-9) ? 0 : 1) - ((y.remaining < (y.vol || 0) - 1e-9) ? 0 : 1) || (x.exp || '9999').localeCompare(y.exp || '9999'));
 }
+const FEFO_RULE = 'ขวดที่เปิดแล้วก่อน แล้วตามวันหมดอายุ';
+const isOpenB = b => b.remaining < (b.vol || 0) - 1e-9;
+const expOn = (b, d) => !!b.exp && b.exp < (d || todayISO());
+const EXP_MSG = 'กรุณาตรวจสอบ QC สไลด์';
+// ตัวจัดสรรกลาง: ตัด n Tests จากหลายขวดตามลำดับ FEFO (เริ่มจาก first ถ้าระบุ) — ทุกช่องทางใช้ตัวนี้
+function allocFEFO(abId, n, first) {
+  let bs = readyBottles(abId).filter(b => testsOf(b));
+  if (first) { const f = bs.find(b => b.id === first); if (f) bs = [f].concat(bs.filter(b => b !== f)); }
+  const parts = []; let left = n;
+  for (const b of bs) { if (left <= 0) break; const t = testsOf(b); const take = Math.min(t, left); parts.push({ b, n: take }); left -= take; }
+  return { parts, short: Math.max(0, left) };
+}
+// ขวดยังไม่เปิด (ยังไม่หมดอายุ) ที่หมดอายุก่อนขวดเปิดแล้วที่ระบบจะใช้ก่อน
+function fefoInversion(abId) {
+  const today = todayISO(), live = db.bottles.filter(b => b.abId === abId && b.remaining > 1e-9 && (b.status === 'ready' || b.status === 'stock'));
+  const opened = live.filter(b => b.status === 'ready' && isOpenB(b) && b.exp);
+  return live.filter(b => !(b.status === 'ready' && isOpenB(b)) && b.exp && b.exp >= today && opened.some(o => b.exp < o.exp));
+}
+function invNote(abId) { const inv = fefoInversion(abId); return inv.length ? '<div class="alert warn" style="margin-top:6px">ℹ️ ขวดยังไม่เปิด ' + inv.map(b => 'Lot ' + esc(b.lot) + ' (หมดอายุ ' + fmtD(b.exp) + ')').join(', ') + ' จะหมดอายุก่อนขวดที่เปิดอยู่ — วางแผนเปิดใช้ให้ทัน</div>' : ''; }
 function uAbChange() {
   const a = abOf($('u_ab').value), sel = $('u_bt'); if (!sel) return;
   if (!a) { sel.innerHTML = ''; $('u_calc').innerHTML = ''; return; }
   const bs = readyBottles(a.id);
-  sel.innerHTML = bs.length ? bs.map((b, i) => '<option value="' + b.id + '">' + (i === 0 ? '★ ' : '') + 'Lot ' + esc(b.lot) + ' · เหลือ ' + ml(b.remaining) + ' · ' + n0(testsOf(b)) + ' Tests · หมดอายุ ' + fmtD(b.exp) + (isExp(b) ? ' ⚠️หมดอายุ' : '') + '</option>').join('') : '<option value="">ไม่มีขวดพร้อมใช้ (ต้อง QC ก่อน)</option>';
+  sel.innerHTML = bs.length ? '<option value="auto">⚙️ อัตโนมัติตามลำดับ FEFO (' + FEFO_RULE + ')</option>' + bs.map((b, i) => '<option value="' + b.id + '">' + (i === 0 ? '★ ' : '') + 'Lot ' + esc(b.lot) + ' · เหลือ ' + ml(b.remaining) + ' · ' + n0(testsOf(b)) + ' Tests · หมดอายุ ' + fmtD(b.exp) + (isExp(b) ? ' ⚠️หมดอายุ' : '') + '</option>').join('') : '<option value="">ไม่มีขวดพร้อมใช้ (ต้อง QC ก่อน)</option>';
   uCalc();
 }
 function uCalc() {
+  const a = abOf($('u_ab').value), selv = $('u_bt').value;
+  if (a && selv) {
+    const n0v = parseInt($('u_n').value) || 0, el = $('u_calc'), bs = readyBottles(a.id);
+    const pl = allocFEFO(a.id, Math.max(1, n0v), selv === 'auto' ? '' : selv);
+    const off = selv !== 'auto' && bs[0] && selv !== bs[0].id;
+    el.innerHTML = (n0v ? 'จะตัด: ' + pl.parts.map(x => 'Lot ' + esc(x.b.lot) + ' ' + x.n + ' Tests' + (expOn(x.b) ? ' <span class="b bad">⚠️ หมดอายุ</span>' : '')).join(' + ') + (pl.short ? ' <span class="b bad">ขาด ' + pl.short + ' Tests (น้ำยาไม่พอ)</span>' : '') : 'กรอกจำนวน Tests') +
+      (off ? '<div class="alert warn" style="margin-top:6px">⚠️ ขวดที่เลือกไม่ใช่ลำดับ FEFO (★) — ต้องใส่เหตุผลตอนบันทึก</div>' : '') + invNote(a.id);
+    return;
+  }
   const b = btOf($('u_bt').value), n = parseInt($('u_n').value) || 0, el = $('u_calc'); if (!b) { el.innerHTML = $('u_ab').value ? '<span class="b bad">ไม่มีขวดพร้อมใช้ — ไปที่เมนู QC / Dilution เพื่อเปิดใช้ขวดใหม่</span>' : ''; return; }
   const need = mlFor(n, dilOf(b)); if (need == null) { el.innerHTML = '<span class="b warn">ขวดนี้ยังไม่มี Dilution</span>'; return; }
   el.innerHTML = 'ใช้ ' + ml(need) + ' (' + esc(dilOf(b)) + ') · คงเหลือหลังตัด ' + ml(Math.max(0, b.remaining - need)) + ' = ' + n0(Math.max(0, testsOf(b) - n)) + ' Tests' + (need > b.remaining + 1e-9 ? ' <span class="b bad">ปริมาตรไม่พอ (มี ' + n0(testsOf(b)) + ' Tests)</span>' : '') + (isExp(b) ? ' <span class="b bad">⚠️ ขวดหมดอายุ</span>' : '');
@@ -1099,9 +1127,33 @@ function uCalc() {
 function deduct(b, n, rec) {
   const need = mlFor(n, dilOf(b)); b.remaining = Math.max(0, Math.round((b.remaining - need) * 1e6) / 1e6);
   if (b.remaining <= 1e-9) b.status = 'empty';
-  return Object.assign({ id: uid('U'), abId: b.abId, bottleId: b.id, lot: b.lot, dil: dilOf(b), tests: n, ml: need, expired: isExp(b) }, rec);
+  return Object.assign({ id: uid('U'), abId: b.abId, bottleId: b.id, lot: b.lot, dil: dilOf(b), tests: n, ml: need, expired: expOn(b, rec && rec.date) }, rec);
 }
 function saveUse() {
+  const a = abOf($('u_ab').value), selv = $('u_bt').value, n = parseInt($('u_n').value) || 0;
+  if (!a) { alert('เลือก Antibody'); return; } if (!selv) { alert('ไม่มีขวดพร้อมใช้'); return; } if (n < 1) { alert('จำนวน Tests ต้องมากกว่า 0'); return; }
+  const date = $('u_date').value || todayISO(), bs = readyBottles(a.id);
+  let reason = '';
+  if (selv !== 'auto' && bs[0] && selv !== bs[0].id) {
+    reason = (prompt('ขวดที่เลือกไม่ใช่ลำดับ FEFO (ควรใช้ Lot ' + bs[0].lot + ' ก่อน)\nกรุณาระบุเหตุผล:') || '').trim();
+    if (!reason) { alert('ต้องระบุเหตุผลเมื่อเลือกขวดนอกลำดับ FEFO'); return; }
+  }
+  const pl = allocFEFO(a.id, n, selv === 'auto' ? '' : selv);
+  if (!pl.parts.length) { alert('ไม่มีขวดพร้อมใช้ที่มี Dilution'); return; }
+  const exp = pl.parts.filter(x => expOn(x.b, date));
+  if (exp.length && !confirm('⚠️ ขวดหมดอายุแล้ว\n' + exp.map(x => 'Lot ' + x.b.lot + ' หมดอายุ ' + fmtD(x.b.exp) + ' (ตัด ' + x.n + ' Tests)').join('\n') + '\n\n' + EXP_MSG + '\n\nยืนยันตัดสต็อก?')) return;
+  const got = n - pl.short;
+  if (pl.short && !confirm('น้ำยาพร้อมใช้ทั้งหมดมี ' + got + ' Tests แต่ต้องการตัด ' + n + ' Tests\nระบบจะตัดเท่าที่มี (' + got + ') ดำเนินการต่อ?')) return;
+  const by = $('u_by').value.trim(); rememberPerson(by);
+  const note0 = $('u_note').value.trim(), us = [];
+  pl.parts.forEach(x => {
+    const nt = [note0, reason ? 'นอกลำดับ FEFO: ' + reason : '', expOn(x.b, date) ? '⚠️ ใช้ขวดหมดอายุ — ' + EXP_MSG : '', pl.short ? '(ขอใช้ ' + n + ' ตัดได้ ' + got + ')' : ''].filter(Boolean).join(' · ');
+    const u = deduct(x.b, x.n, { date, by, src: 'บันทึกเอง', note: nt }); db.usage.push(u); us.push(u);
+  });
+  commit('ตัดสต็อก ' + a.name, got + ' Tests จาก ' + us.map(u => u.bottleId).join(', ') + (reason ? ' · นอกลำดับ FEFO: ' + reason : '') + (exp.length ? ' · ใช้ขวดหมดอายุ ' + exp.length + ' ขวด' : ''));
+  toast('✅ ตัด ' + a.name + ' ' + got + ' Tests' + (us.length > 1 ? ' จาก ' + us.length + ' ขวด' : '') + ' แล้ว');
+}
+function saveUseOld() {
   const a = abOf($('u_ab').value), b = btOf($('u_bt').value), n = parseInt($('u_n').value) || 0;
   if (!a) { alert('เลือก Antibody'); return; } if (!b) { alert('ไม่มีขวดพร้อมใช้'); return; } if (n < 1) { alert('จำนวน Tests ต้องมากกว่า 0'); return; }
   const t = testsOf(b); if (t == null) { alert('ขวดนี้ยังไม่มี Dilution'); return; }
@@ -1250,6 +1302,9 @@ function renderLIS() {
   if (dup) h += '<div class="alert bad">⚠️ ไฟล์ชื่อนี้เคยนำเข้าในช่วงวันที่ที่ทับกันแล้ว (' + (dup.from && dup.from !== dup.to ? fmtD(dup.from) + ' – ' + fmtD(dup.to) : fmtD(dup.to || dup.date)) + ') — ระวังตัดสต็อกซ้ำ</div>';
   else if (overlap) h += '<div class="alert warn">ℹ️ มีการนำเข้า LIS ช่วงวันที่ทับกันอยู่แล้ว (' + esc(overlap.file) + ' · ' + (overlap.from && overlap.from !== overlap.to ? fmtD(overlap.from) + ' – ' + fmtD(overlap.to) : fmtD(overlap.to || overlap.date)) + ') — ตรวจสอบว่าไม่ใช่ข้อมูลชุดเดียวกัน</div>';
   h += '<div class="alert ' + (ok === total ? 'ok' : 'warn') + '">รวม <b>' + n0(total) + '</b> Tests จาก ' + plan.length + ' ชื่อ · ตัดสต็อกได้ ' + n0(ok) + ' Tests' + (total - ok ? ' · <b>ตัดไม่ได้ ' + n0(total - ok) + '</b> (ไม่พบชื่อ / ไม่มีขวดพร้อมใช้ / ปริมาตรไม่พอ)' : '') + '</div>';
+  { const ex = new Set(), inv = new Set(); plan.forEach(p => { if (!p.ab) return; p.parts.forEach(x => { if (expOn(x.b, x.date)) ex.add(p.ab.name + ' Lot ' + x.b.lot); }); if (fefoInversion(p.ab.id).length) inv.add(p.ab.name); });
+    if (ex.size) h += '<div class="alert bad">⚠️ จะตัดจากขวดหมดอายุ: ' + esc([...ex].join(', ')) + ' — ' + EXP_MSG + '</div>';
+    if (inv.size) h += '<div class="alert warn">ℹ️ มีขวดยังไม่เปิดที่หมดอายุก่อนขวดที่เปิดอยู่: ' + esc([...inv].join(', ')) + ' — วางแผนเปิดใช้ให้ทัน</div>'; }
   h += '<div class="tw" style="max-height:420px"><table><thead><tr><th>ชื่อใน LIS</th><th class="num">Tests</th><th>วันที่</th><th>จับคู่กับ Antibody</th><th>ตัดจากขวด</th><th>หมายเหตุ</th></tr></thead><tbody>' + plan.map((p, i) =>
     '<tr><td><b>' + esc(p.raw) + '</b></td><td class="num">' + p.n + '</td><td class="small">' + Object.keys(p.dates).sort().map(d => fmtD(d).slice(0, 5) + (p.dates[d] > 1 ? ' (' + p.dates[d] + ')' : '')).join(', ') + '</td><td><select data-raw="' + esc(p.raw) + '" onchange="lisState.map[this.dataset.raw]=this.value;renderLIS()" style="min-width:160px;' + (p.ab ? '' : 'border-color:#e57373;background:#fff5f5') + '">' + abOptions(p.ab ? p.ab.id : '', '— ไม่พบ / ไม่ตัดสต็อก —') + '</select></td><td class="small">' + (Object.values(p.parts.reduce((m, x) => { (m[x.b.id] = m[x.b.id] || { b: x.b, n: 0 }).n += x.n; return m; }, {})).map(x => esc(x.b.lot) + ' (' + x.b.id + ') × ' + x.n + (isExp(x.b) ? ' <span class="b bad">⚠️ หมดอายุ</span>' : '')).join('<br>') || '-') + '</td><td>' + (p.skip ? '<span class="b bad">ไม่พบชื่อ</span>' : p.short ? '<span class="b bad">ขาด ' + p.short + ' Tests' + (p.parts.length ? '' : ' · ไม่มีขวดพร้อมใช้') + '</span>' : '<span class="b ok">✅ ครบ</span>') + '</td></tr>').join('') + '</tbody></table></div>';
   // สรุปรวมตาม Antibody เฉพาะรายการที่ตัดสต็อกได้จริง (ไม่รวมที่ไม่พบชื่อ/ตัดไม่ได้)
@@ -1278,10 +1333,12 @@ function confirmLIS() {
   if (S.from > S.to) { alert('วันที่เริ่มต้องไม่เกินวันที่สิ้นสุด'); return; }
   const plan = planAlloc(lisItems()), keep = $('lis_keepShort').checked;
   if (!confirm('ยืนยันตัดสต็อกช่วงวันที่ ' + fmtD(S.from) + ' – ' + fmtD(S.to) + ' ?')) return;
+  const expP = []; plan.forEach(p => p.parts.forEach(x => { if (expOn(x.b, x.date)) expP.push((p.ab || {}).name + ' Lot ' + x.b.lot + ' (หมดอายุ ' + fmtD(x.b.exp) + ') ' + x.n + ' Tests'); }));
+  if (expP.length && !confirm('⚠️ มีการตัดจากขวดหมดอายุ ' + expP.length + ' รายการ\n' + expP.slice(0, 12).join('\n') + (expP.length > 12 ? '\n…' : '') + '\n\n' + EXP_MSG + '\n\nยืนยันตัดสต็อก?')) return;
   const L = { id: uid('LIS'), file: S.file, from: S.from, to: S.to, date: S.to, by: S.by, at: new Date().toISOString(), total: plan.reduce((s, x) => s + x.n, 0), items: plan.map(p => ({ raw: p.raw, n: p.n, abId: p.ab ? p.ab.id : '', short: p.short })) };
   plan.forEach(p => {
     if (S.map[p.raw] !== undefined && S.map[p.raw]) db.settings.lisMap[IHCParser.key(p.raw)] = S.map[p.raw]; // จำการจับคู่
-    p.parts.forEach(x => db.usage.push(deduct(btOf(x.b.id), x.n, { date: x.date, by: S.by, src: 'LIS', file: S.file, importId: L.id, note: p.raw !== (p.ab || {}).name ? 'LIS: ' + p.raw : '' })));
+    p.parts.forEach(x => db.usage.push(deduct(btOf(x.b.id), x.n, { date: x.date, by: S.by, src: 'LIS', file: S.file, importId: L.id, note: [p.raw !== (p.ab || {}).name ? 'LIS: ' + p.raw : '', expOn(x.b, x.date) ? '⚠️ ใช้ขวดหมดอายุ — ' + EXP_MSG : ''].filter(Boolean).join(' · ') })));
     if (p.short && keep) Object.keys(p.shorts).forEach(d => db.usage.push({ id: uid('U'), abId: p.ab ? p.ab.id : '', bottleId: '', lot: '', dil: '', tests: p.shorts[d], ml: 0, date: d, by: S.by, src: 'LIS', file: S.file, importId: L.id, short: true, note: (p.ab ? 'ไม่มีน้ำยาพร้อมใช้พอ' : 'ไม่พบชื่อ: ' + p.raw) }));
   });
   db.lisImports.push(L); rememberPerson(S.by); lisState = null;
@@ -2647,9 +2704,13 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     if (m2) { const a = findAbVoice(m2[2]); if (a && teach(m2[1], a.id)) { save(); done.push('<span class="b blue">🧠 จำแล้ว: “' + esc(m2[1]) + '” = ' + esc(a.name) + '</span>'); vcStop(); waitIdle().then(() => speak('จำแล้ว ' + m2[1] + ' คือ ' + a.name)); } else done.push('<span class="b warn">ไม่พบ Antibody "' + esc(m2[2]) + '"</span>'); t = ''; }
     const ans = t.trim() && !wantSave ? answer(t) : null;
     if (ans) { $('vcRes').innerHTML = done.join(' ') + '<div class="alert info" style="margin:6px 0">💬 ' + esc(ans) + '</div>'; vcStop(); waitIdle().then(() => speak(ans)); return; }
-    const F = fields();
+    let F = fields();
+    if (t.trim()) { const pg = findPage(t, F); if (pg) { go(pg[0], pg[1]); F = fields(); done.push('<span class="b blue">' + pg[2] + ' ไปหน้า ' + pg[3] + ' ให้แล้ว</span>'); } }
     if (t.trim()) fill(t, F, done);
-    if (wantSave) {
+    if (wantSave && done.some(x => /ไม่รู้ว่า/.test(x))) {
+      done.push('<span class="b bad">✋ ยังไม่บันทึก — มีคำที่ระบบไม่เข้าใจ พูดใหม่ให้ถูก แล้วพูด “บันทึก”</span>');
+      vcStop(); waitIdle().then(() => speak('ยังไม่บันทึก มีคำที่ไม่เข้าใจ กรุณาพูดใหม่'));
+    } else if (wantSave) {
       const btn = findSaveBtn(lastEl && document.contains(lastEl) ? lastEl : (F[0] || {}).el);
       if (btn) { done.push('<span class="b blue">💾 เตรียมบันทึก</span>'); vcStop(); setTimeout(() => voiceSave(btn), 200); } else done.push('<span class="b warn">ไม่พบปุ่มบันทึกในหน้านี้</span>');
     }
@@ -2674,6 +2735,42 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     });
     if (miss.length) done.push('<span class="b warn">ไม่รู้ว่า "' + esc(miss[0]) + '" คือเครื่องไหน — พูดชื่อตามนี้: ' + D.map(f => esc(f.clean)).join(', ') + '</span>');
     return t;
+  }
+  // พูดค่าอุณหภูมิขณะอยู่หน้าอื่น → พาไปหน้าบันทึกอุณหภูมิให้เอง
+  function needTemp(t, F) {
+    try {
+      const n = normNum(t); if (!/\d/.test(n)) return false;
+      const devs = (db.settings && db.settings.devices) || []; if (!devs.length) return false;
+      const q = devNorm(n.replace(/-?\d+(?:\.\d+)?\s*(?:องศา(?:เซลเซียส)?|°\s*c?|ซี)?/gi, ' '));
+      const hitDev = devs.some(d => { const dn = devNorm(d.name); return dn.length > 1 && (q.includes(dn) || dn.includes(q) && q.length >= 3 || 1 - lev(q, dn) / Math.max(q.length, dn.length) >= 0.6); });
+      return hitDev || /องศา|°|อุณหภูมิ/.test(n) && /ตู้|freezer|waterbath|เครื่อง/.test(q + n);
+    } catch (e) { return false; }
+  }
+  // พูดชื่อช่องของหน้าอื่น → หาหน้าที่มีช่องนั้นแล้วพาไปให้เอง
+  const FPAGES = [['temp', '', '🌡️', 'บันทึกอุณหภูมิ'], ['use', '', '📋', 'การใช้ Antibody'], ['qc', '', '🔬', 'QC / Dilution'], ['reg', 'recv', '🧪', 'รับเข้าใหม่'], ['cb', '', '🧫', 'ทะเบียน Control Block']];
+  const GENERIC = /^(วันที่|เวลา|ผู้บันทึก|ผู้ทำ|ผู้ใช้|ผู้รับ|ผู้ทดสอบ|หมายเหตุ|โน้ต|note|ค่า|จำนวน|รหัส)$/i;
+  function pageScore(t, F) {
+    const c = compact(normNum(t)); const hit = new Set();
+    F.forEach(f => { if (f.kws.some(k => { k = k.replace('+', ''); return k.length >= 3 && !GENERIC.test(k) && c.includes(k); })) hit.add(f.el); });
+    return hit.size;
+  }
+  function findPage(t, F) {
+    try {
+      if (typeof curTab === 'undefined' || typeof go !== 'function' || typeof render !== 'function') return null;
+      if (target && document.contains(target)) return null;
+      const md = $('modal'), lg = $('login');
+      if (md && !md.classList.contains('hidden') || lg && !lg.classList.contains('hidden')) return null;
+      if (pageScore(t, F)) return null;                         // หน้านี้มีช่องที่พูดถึงอยู่แล้ว
+      if (curTab !== 'temp' && needTemp(t, F)) return FPAGES[0];
+      const keepT = curTab, keepS = Object.assign({}, sub), y = window.scrollY; let best = null, bs = 0;
+      FPAGES.forEach(pg => {
+        if (pg[0] === keepT && (!pg[1] || (sub[keepT] || '') === pg[1])) return;
+        curTab = pg[0]; if (pg[1]) sub[pg[0]] = pg[1];
+        try { render(); const sc = pageScore(t, fields()); if (sc > bs) { bs = sc; best = pg; } } catch (e) { }
+      });
+      curTab = keepT; Object.keys(sub).forEach(k => delete sub[k]); Object.assign(sub, keepS); render(); window.scrollTo(0, y);
+      return best;
+    } catch (e) { return null; }
   }
   function fill(t, F, done) {
     // เติมคำนำหน้าให้รูปแบบที่พูดลอยๆ: "2 ขวด", "7 มล.", "5 เทส"
@@ -2790,7 +2887,12 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   }
   async function voiceSave(btn) {
     await waitIdle();
-    const rb = readback();
+    let rb = readback();
+    if (!rb) { // ไม่มีช่องที่กรอกด้วยเสียง → ทวนค่าที่อยู่ในฟอร์มของปุ่มนี้แทน
+      const box = btn.closest('.card') || document;
+      rb = fields().filter(f => box.contains(f.el) && f.el.offsetParent && f.el.value !== '' && f.el.type !== 'checkbox' && !/^(date|time)$/.test(f.el.type) && !/ผู้บันทึก|ผู้ทำ|ผู้ใช้|ผู้รับ|วันที่|เวลา/.test(f.label)).sort((a, b) => a.i - b.i).slice(0, 8).map(f => cleanLabel(f.label) + ' ' + sayVal(f)).join(', ');
+      if (!rb) { stat('✋ ยังไม่มีข้อมูลในฟอร์ม — ยังไม่บันทึก'); addRes('<span class="b warn">✋ ยังไม่มีข้อมูลในฟอร์ม — ยังไม่บันทึก</span>'); speak('ยังไม่มีข้อมูล ยังไม่บันทึก'); return; }
+    }
     const ok = await ask(rb ? 'ทวนข้อมูล ' + rb + '. ถูกต้อง บันทึกเลยไหม' : 'บันทึกเลยไหม', rb ? 'ทวนข้อมูล: ' + rb + '\n\nถูกต้อง บันทึกเลยไหม?' : 'บันทึกเลยไหม?');
     if (!ok) { stat('✋ ยังไม่บันทึก — แก้ไขแล้วพูด "บันทึก" ใหม่ได้'); speak('ยังไม่บันทึก แก้ไขได้เลย'); return; }
     const answers = new Map();
