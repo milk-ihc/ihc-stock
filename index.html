@@ -99,6 +99,7 @@ tr:hover td{background:#fafcff}tr.click{cursor:pointer}
 #vcPanel .vcq{background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
 #vcPanel .vcq button{font-size:15px;padding:8px 14px}
 #vcPanel .vctime{margin:0 0 6px}#vcPanel .vctime select{width:auto;padding:2px 4px;font-size:12px;display:inline-block}
+#vcFab{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#vcFab.hold{transform:scale(1.18);box-shadow:0 0 0 10px rgba(198,40,40,.25)}
 </style></head>
 <body>
 <header><div style="font-size:30px">🧪</div><div><h1>ระบบสต็อก Antibody · IHC</h1><div class="sub">ทะเบียน · QC/Dilution · การใช้ (LIS) · อุณหภูมิ · สแกนบาร์โค้ด · คาดการณ์ · ซิงค์หลายเครื่อง · รูปแยกเก็บ — V8.1 · 🎤 สั่งงานด้วยเสียง · ออกแบบโปรแกรมโดย Phakamas Manop</div></div><div class="sp"></div><div class="clock" id="clock"></div><button class="hscan" onclick="scanOpen()" title="สแกนบาร์โค้ดขวดเพื่อค้นหา / รับเข้า">📷 สแกน</button><div id="cloudchip"></div><div id="userbox" class="row"></div></header>
@@ -2377,7 +2378,12 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   function ui() {
     if ($('vcFab')) return;
     const b = document.createElement('button'); b.id = 'vcFab'; b.type = 'button'; b.title = 'พูดสั่งงาน / กรอกข้อมูลด้วยเสียง (Ctrl+M)'; b.textContent = '🎤';
-    b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', vcToggle);
+    b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', () => { if (Date.now() - holdEnd < 600) return; ptt = false; vcToggle(); });
+    // กดค้าง = พูด · ปล่อยมือ = จบประโยค (ติ๊ดครั้งเดียวตอนกด)
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('pointerdown', e => { if (askFin) return; clearTimeout(holdT); holdT = setTimeout(() => { holding = true; ptt = true; b.classList.add('hold'); if (TTS) speechSynthesis.cancel(); if (!(listening || sess)) vcStart(); stat('🎙️ กดค้างไว้แล้วพูด — ปล่อยมือเมื่อพูดจบ'); }, 350); });
+    const rel = () => { clearTimeout(holdT); if (!holding) return; holding = false; holdEnd = Date.now(); b.classList.remove('hold'); stat('⏳ กำลังประมวลผล…'); vcStop(); };
+    b.addEventListener('pointerup', rel); b.addEventListener('pointercancel', rel); b.addEventListener('pointerleave', rel);
     const p = document.createElement('div'); p.id = 'vcPanel'; p.className = 'hidden';
     p.innerHTML = '<div class="vchd"><b id="vcStat">🎤 พูดได้เลย</b><span class="sp"></span><span id="vcPriv" class="b ok" style="font-size:11px;cursor:pointer" onclick="vcPrivTap()">🔒</span><button type="button" class="sm" id="vcTtsBtn" onclick="vcTtsToggle()">🔊</button><button type="button" class="sm" id="vcHelpBtn">❓ วิธีพูด</button><button type="button" class="sm" id="vcClose">✕</button></div><div id="vcTxt" class="vctxt"></div><div id="vcTime" class="small mut vctime"></div><div id="vcAsk"></div><div id="vcRes" class="small"></div><div id="vcHelp" class="hidden small"></div>';
     document.body.appendChild(p); document.body.appendChild(b);
@@ -2389,7 +2395,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   function stat(t) { ui(); $('vcStat').textContent = t; }
   function autoHide() { clearTimeout(hideT); hideT = setTimeout(() => { if (!listening && !helpOpen) $('vcPanel').classList.add('hidden'); }, 9000); }
 
-  window.vcToggle = function () { if (askFin) { askFin(null); return; } if (TTS) speechSynthesis.cancel(); (listening || sess) ? vcStop() : vcStart(); };
+  window.vcToggle = function () { ptt = false; if (askFin) { askFin(null); return; } if (TTS) speechSynthesis.cancel(); (listening || sess) ? vcStop() : vcStart(); };
   window.vcStop = function () { sess = false; if (rec) { try { rec.stop(); } catch (e) { } forceEnd(rec, 1200); } else $('vcFab').classList.remove('on'); };
   // ถ้า Chrome ค้าง (กดหยุดแล้วไม่ยอมปิด) — บังคับปิดเองหลังรอสักครู่ ปุ่มจะไม่ค้างแดง
   function forceEnd(r, wait) { setTimeout(() => { if (r._ended) return; try { r.abort(); } catch (e) { } setTimeout(() => { if (!r._ended && r.onend) r.onend(); }, 600); }, wait); }
@@ -2408,7 +2414,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     // เฝ้าดู: ถ้า 6 วินาทียังไม่มีเสียงจากไมค์เข้ามาเลย = ไมค์ไม่ทำงาน → หยุดและบอกผู้ใช้ (ไม่กระพริบค้าง)
     const wd = setTimeout(() => { if (me._ended || gotAudio || rec !== me) return; fatal = true; sess = false; stat('⚠️ ไมค์ไม่ส่งเสียงเข้ามา — ตรวจว่ามีไมโครโฟน/เสียบหูฟังที่มีไมค์ และ Chrome เลือกไมค์ถูกตัว แล้วกด 🎤 ใหม่'); forceEnd(me, 0); }, 6000);
     if (!again) segCount = 0; gotFinal = false; interimTxt = '';
-    rec.onstart = () => { listening = true; if (again) { $('vcFab').classList.add('on'); return; } armSilence(); const mx = maxSec(); maxT = setTimeout(() => { if (listening || sess) { autoOff = 'เปิดครบ ' + secTxt(mx); vcStop(); } }, mx * 1000); $('vcFab').classList.add('on'); stat(target ? '🎤 กำลังฟัง… (กรอกช่อง "' + cleanLabel(labelOf(target)) + '")' : '🎤 กำลังฟัง… พูดชื่อช่องตามด้วยค่า'); if (helpOpen) showHelp(); };
+    rec.onstart = () => { listening = true; if (again) { $('vcFab').classList.add('on'); return; } armSilence(); const mx = maxSec(); maxT = setTimeout(() => { if (listening || sess) { autoOff = 'เปิดครบ ' + secTxt(mx); vcStop(); } }, mx * 1000); $('vcFab').classList.add('on'); stat(holding ? '🎙️ กำลังฟัง… พูดได้เลย ปล่อยมือเมื่อพูดจบ' : target ? '🎤 กำลังฟัง… (กรอกช่อง "' + cleanLabel(labelOf(target)) + '")' : '🎤 กำลังฟัง… พูดชื่อช่องตามด้วยค่า'); if (helpOpen) showHelp(); };
     rec.onresult = ev => {
       heard = true; quick = 0; armSilence(); let interim = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -2425,12 +2431,13 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
       if (!heard && Date.now() - recT0 < 2500 && lastErr !== 'no-speech') quick++;
       idleRow = heard ? 0 : idleRow + 1; lastErr = '';
       // Android: เปิดไมค์ใหม่ทุกครั้งมีเสียง "ตึ๊ด" — ถ้าเงียบ 2 รอบติดกัน (~10-15 วิ) ให้หยุด ไม่ต้องวนต่อ
-      if (ANDROID && sess && idleRow >= 2 && !autoOff) { sess = false; autoOff = 'ไม่ได้ยินเสียงพูด'; }
+      if (ANDROID && sess && idleRow >= 2 && !autoOff && !holding) { sess = false; autoOff = 'ไม่ได้ยินเสียงพูด'; }
       if (quick >= 3 && sess) { sess = false; stat('⚠️ ไมค์ไม่รับเสียง — ตรวจว่าเสียบไมโครโฟน/เลือกไมค์ถูกตัว แล้วกด 🎤 ใหม่'); }
       if (sess && !fatal && !autoOff && !askFin && !(window.speechSynthesis && speechSynthesis.speaking)) { setTimeout(() => { if (sess) startRec(true); }, quick ? 600 : 150); return; }
       sess = false; clearTimeout(silT); clearTimeout(maxT); $('vcFab').classList.remove('on'); if (autoOff) { const why = autoOff; autoOff = ''; setTimeout(() => stat('⏹️ ปิดไมค์อัตโนมัติแล้ว (' + why + ')'), 0); } if (!gotFinal && interimTxt) handle(interimTxt); if (/กำลังฟัง/.test($('vcStat').textContent)) stat(segCount ? '✔️ เสร็จแล้ว — กด 🎤 เพื่อพูดต่อ' : '🎤 หยุดฟังแล้ว'); autoHide(); };
     try { rec.start(); } catch (e) { stat('⚠️ เริ่มฟังไม่ได้: ' + e.message); }
   }
+  let holdT = null, holding = false, holdEnd = 0, ptt = false;
   let silT = null, maxT = null, autoOff = '', sess = false, fatal = false, quick = 0, idleRow = 0, recT0 = 0, lastErr = '';
   const getNum = (k, d) => { try { const v = +localStorage.getItem(k); return v > 0 ? v : d; } catch (e) { return d; } };
   const silSec = () => getNum('vcSil', 10), maxSec = () => getNum('vcMax', 60);
@@ -2440,7 +2447,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     const el = $('vcTime'); if (!el) return; const o = (arr, cur) => arr.map(n => '<option value="' + n + '"' + (n === cur ? ' selected' : '') + '>' + secTxt(n) + '</option>').join('');
     el.innerHTML = '⏱️ ปิดไมค์เมื่อเงียบ <select onchange="vcSetTime(\'vcSil\',this.value)">' + o([5, 10, 15, 20, 30, 45, 60], silSec()) + '</select> · เปิดนานสุด <select onchange="vcSetTime(\'vcMax\',this.value)">' + o([30, 60, 120, 180, 300, 600], maxSec()) + '</select>';
   }
-  function armSilence() { clearTimeout(silT); const n = silSec(); silT = setTimeout(() => { if (listening || sess) { autoOff = 'เงียบ ' + secTxt(n); vcStop(); } }, n * 1000); }
+  function armSilence() { clearTimeout(silT); const n = silSec(); silT = setTimeout(() => { if (holding) return armSilence(); if (listening || sess) { autoOff = 'เงียบ ' + secTxt(n); vcStop(); } }, n * 1000); }
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); vcToggle(); } });
 
   /* ---------- ข้อความ: ตัวเลขไทย / ตัวอักษรอังกฤษที่อ่านเป็นไทย ---------- */
@@ -2698,7 +2705,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     if (navSay && !t.trim() && !wantSave && ttsOn() && TTS) {      // สั่งไปหน้าอย่างเดียว → พูดตอบ แล้วฟังต่อ
       const say = (navAlready ? 'อยู่ที่หน้า ' : 'ไปที่หน้า ') + navSay.replace(/\//g, ' ') + ' แล้วค่ะ';
       $('vcRes').innerHTML = done.join(' '); const keep = $('vcRes').innerHTML;
-      vcStop(); waitIdle().then(() => speak(say)).then(() => { const p = $('vcPanel'); if (p && !p.classList.contains('hidden') && p.style.display !== 'none') { window.vcStart(); $('vcRes').innerHTML = keep; } });
+      vcStop(); waitIdle().then(() => speak(say)).then(() => { const p = $('vcPanel'); if (!ptt && p && !p.classList.contains('hidden') && p.style.display !== 'none') { window.vcStart(); $('vcRes').innerHTML = keep; } });
       return;
     }
     // QC: เพิ่ม dilution ที่ทดสอบ
@@ -2717,7 +2724,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     if (t.trim()) fill(t, F, done);
     if (!wantSave && done.length && done.every(x => /ไม่รู้ว่า|ไม่พบ/.test(x)) && ttsOn() && TTS) {   // ฟังไม่เข้าใจ → บอกด้วยเสียง ไม่ต้องดูจอ แล้วฟังต่อ
       $('vcRes').innerHTML = done.join(' '); const keep = $('vcRes').innerHTML;
-      vcStop(); waitIdle().then(() => speak('ไม่เข้าใจค่ะ กรุณาพูดใหม่')).then(() => { const p = $('vcPanel'); if (p && !p.classList.contains('hidden')) { window.vcStart(); $('vcRes').innerHTML = keep; } });
+      vcStop(); waitIdle().then(() => speak('ไม่เข้าใจค่ะ กรุณาพูดใหม่')).then(() => { const p = $('vcPanel'); if (!ptt && p && !p.classList.contains('hidden')) { window.vcStart(); $('vcRes').innerHTML = keep; } });
       return;
     }
     if (wantSave && done.some(x => /ไม่รู้ว่า/.test(x))) {
@@ -3014,7 +3021,8 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   function showHelp() {
     ui(); const h = $('vcHelp'); h.classList.toggle('hidden', !helpOpen); if (!helpOpen) return;
     const F = fields();
-    h.innerHTML = '<div class="vcsec"><b>ช่องที่พูดได้ในหน้านี้</b> — พูด <i>ชื่อช่อง</i> ตามด้วย <i>ค่า</i> ต่อกันได้หลายช่องในประโยคเดียว<div class="vcchips">' + (F.length ? F.filter(f => f.clean).map(f => '<span class="b gray">' + esc(f.clean) + '</span>').join('') : '<span class="mut">— ไม่มีช่องกรอกในหน้านี้ —</span>') + '</div></div>' +
+    h.innerHTML = '<div class="vcsec"><b>🎙️ กดค้างปุ่ม 🎤 มุมล่างขวาแล้วพูด ปล่อยมือเมื่อพูดจบ</b> — มีเสียงติ๊ดครั้งเดียว ไม่ปิดไมค์กลางประโยค · แตะครั้งเดียว = ฟังต่อเนื่องแบบเดิม</div>' +
+      '<div class="vcsec"><b>ช่องที่พูดได้ในหน้านี้</b> — พูด <i>ชื่อช่อง</i> ตามด้วย <i>ค่า</i> ต่อกันได้หลายช่องในประโยคเดียว<div class="vcchips">' + (F.length ? F.filter(f => f.clean).map(f => '<span class="b gray">' + esc(f.clean) + '</span>').join('') : '<span class="mut">— ไม่มีช่องกรอกในหน้านี้ —</span>') + '</div></div>' +
       '<div class="vcsec"><b>ตัวอย่าง</b><ul>' +
       '<li>“<b>รับเข้า</b> ซีดี 20 ล็อต วี 0003827 หมดอายุ 31 ธันวาคม 2569 ปริมาตร 7 มล. 2 ขวด ชั้น 4 ราคา 19260 บาท”</li>' +
       '<li>“<b>บันทึกการใช้</b> เคไอ 67 5 เทส หมายเหตุ ย้อมซ้ำ <b>บันทึก</b>”</li>' +
