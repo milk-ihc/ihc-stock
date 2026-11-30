@@ -2714,6 +2714,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
       const btn = findSaveBtn(lastEl && document.contains(lastEl) ? lastEl : (F[0] || {}).el);
       if (btn) { done.push('<span class="b blue">💾 เตรียมบันทึก</span>'); vcStop(); setTimeout(() => voiceSave(btn), 200); } else done.push('<span class="b warn">ไม่พบปุ่มบันทึกในหน้านี้</span>');
     }
+    if (!wantSave && done.some(x => /class="b ok"/.test(x))) done.push('<span class="b warn">⏳ ยังไม่บันทึก — พูด “บันทึก” เพื่อให้ระบบทวนแล้วบันทึก</span>');
     $('vcRes').innerHTML = done.join(' ') || '<span class="mut">ไม่พบช่องที่ตรงกับคำพูด — กด ❓ วิธีพูด เพื่อดูชื่อช่องที่ใช้ได้</span>';
     if (helpOpen) showHelp();
   }
