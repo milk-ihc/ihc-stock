@@ -109,7 +109,7 @@ tr:hover td{background:#fafcff}tr.click{cursor:pointer}
 @media print{#vcHoldBub{display:none!important}}
 </style></head>
 <body>
-<header><div style="font-size:30px">🧪</div><div><h1>ระบบสต็อก Antibody · IHC</h1><div class="sub">ทะเบียน · QC/Dilution · การใช้ (LIS) · อุณหภูมิ · สแกนบาร์โค้ด · คาดการณ์ · ซิงค์หลายเครื่อง · รูปแยกเก็บ — V8.1 · 🎤 สั่งงานด้วยเสียง · ออกแบบโปรแกรมโดย Phakamas Manop</div></div><div class="sp"></div><div class="clock" id="clock"></div><button class="hscan" onclick="scanOpen()" title="สแกนบาร์โค้ดขวดเพื่อค้นหา / รับเข้า">📷 สแกน</button><div id="cloudchip"></div><div id="userbox" class="row"></div></header>
+<header><div style="font-size:30px">🧪</div><div><h1>ระบบสต็อก Antibody · IHC</h1><div class="sub">ทะเบียน · QC/Dilution · การใช้ (LIS) · อุณหภูมิ · สแกนบาร์โค้ด · คาดการณ์ · ซิงค์หลายเครื่อง · รูปแยกเก็บ — V8.3 · 🎤 สั่งงานด้วยเสียง · ออกแบบโปรแกรมโดย Phakamas Manop</div></div><div class="sp"></div><div class="clock" id="clock"></div><button class="hscan" onclick="scanOpen()" title="สแกนบาร์โค้ดขวดเพื่อค้นหา / รับเข้า">📷 สแกน</button><div id="cloudchip"></div><div id="userbox" class="row"></div></header>
 <div class="shell"><aside id="nav"></aside><main id="main"></main></div>
 <div id="login" class="login hidden"></div>
 <div id="modal" class="modal hidden" onmousedown="window._mdownBackdrop=(event.target===this)" onclick="if(event.target===this&&window._mdownBackdrop)closeModal();window._mdownBackdrop=false"><div class="mbox"><div class="mhead"><b id="mtitle"></b><button onclick="closeModal()">✕</button></div><div id="mbody"></div><div class="mfoot" id="mfoot"></div></div></div>
@@ -485,7 +485,7 @@ if (typeof module !== 'undefined') module.exports = MATCODE_REF;
 <script>const SEED = {"abs":[],"bottles":[],"warnings":[]};</script>
 <script>/* ================= IHC Antibody Stock V5 ================= */
 const LS = 'ihc_stock_v5';
-const VERSION = '8.1';
+const VERSION = '8.3';
 const UL_PER_SLIDE = 100; // 1 สไลด์ = 100 µl working solution
 let CUR = '', db, curTab = 'dash', sub = { reg: 'abs' }, lisState = null, qcImgs = [];
 const $ = id => document.getElementById(id);
@@ -2358,7 +2358,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
 (function () { let u = ''; try { u = sessionStorage.getItem(SS) || ''; } catch (e) { } if (u && db.settings.users.some(x => x.name === u)) { CUR = u; renderUser(); render(); } else { render(); showLogin(); } })();
 </script>
 <script>
-/* ================= 🎤 VOICE — พูดสั่งงาน / กรอกข้อมูลด้วยเสียงภาษาไทย (ทุกหน้า) ================= */
+/* ================= 🎤 VOICE V8.3 — Safety: cancel pending mic start, strict Antibody match + ถามยืนยันชื่อใกล้เคียง, พูดชื่อใหม่ได้ (ทะเบียน/รับเข้า), save lock ================= */
 (function () {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const ANDROID = /Android/i.test(navigator.userAgent);
@@ -2399,8 +2399,8 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     b.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') down(); });
     b.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') rel(); });
     b.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') rel(); });
-    function down() { if (askFin) return; clearTimeout(holdT); holdT = setTimeout(() => { holding = true; ptt = true; b.classList.add('hold'); ui(); $('vcFab').classList.add('hold'); holdBub(true); try { navigator.vibrate && navigator.vibrate(40); } catch (e) { } if (TTS) speechSynthesis.cancel(); if (!(listening || sess)) vcStart(); else stat('🎙️ กำลังฟัง… พูดได้เลย ปล่อยมือเมื่อพูดจบ'); }, 350); }
-    function rel() { clearTimeout(holdT); if (!holding) return; holding = false; holdEnd = Date.now(); b.classList.remove('hold'); $('vcFab') && $('vcFab').classList.remove('hold'); holdBub(false); stat('⏳ กำลังประมวลผล…'); vcStop(); }
+    function down() { clearTimeout(holdT); holdT = setTimeout(() => { if (askFin) askFin(null); holding = true; ptt = true; b.classList.add('hold'); ui(); $('vcFab').classList.add('hold'); holdBub(true); try { navigator.vibrate && navigator.vibrate(40); } catch (e) { } if (TTS) speechSynthesis.cancel(); if (!(listening || sess)) vcStart(); else stat('🎙️ กำลังฟัง… พูดได้เลย ปล่อยมือเมื่อพูดจบ'); }, 350); }
+    function rel() { clearTimeout(holdT); if (!holding) return; holding = false; startSeq++; holdEnd = Date.now(); b.classList.remove('hold'); $('vcFab') && $('vcFab').classList.remove('hold'); holdBub(false); stat('⏳ กำลังประมวลผล…'); vcStop(); }
   }
   /* ---------- UI ---------- */
   function ui() {
@@ -2419,15 +2419,16 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   function autoHide() { clearTimeout(hideT); hideT = setTimeout(() => { if (!listening && !helpOpen) $('vcPanel').classList.add('hidden'); }, 9000); }
 
   window.vcToggle = function () { ptt = false; if (askFin) { askFin(null); return; } if (TTS) speechSynthesis.cancel(); (listening || sess) ? vcStop() : vcStart(); };
-  window.vcStop = function () { sess = false; if (rec) { try { rec.stop(); } catch (e) { } forceEnd(rec, 1200); } else $('vcFab').classList.remove('on'); };
+  window.vcStop = function () { startSeq++; sess = false; if (rec) { try { rec.stop(); } catch (e) { } forceEnd(rec, 1200); } else $('vcFab').classList.remove('on'); };
   // ถ้า Chrome ค้าง (กดหยุดแล้วไม่ยอมปิด) — บังคับปิดเองหลังรอสักครู่ ปุ่มจะไม่ค้างแดง
   function forceEnd(r, wait) { setTimeout(() => { if (r._ended) return; try { r.abort(); } catch (e) { } setTimeout(() => { if (!r._ended && r.onend) r.onend(); }, 600); }, wait); }
   window.vcStart = function () {
     ui(); panel(true); $('vcRes').innerHTML = ''; $('vcTxt').textContent = '';
     if (!SR) { stat('⚠️ เบราว์เซอร์นี้ไม่รองรับการพูด'); $('vcRes').innerHTML = 'ใช้ <b>Google Chrome</b> หรือ <b>Microsoft Edge</b> (คอมพิวเตอร์ / Android) หรือ Safari บน iPhone/iPad'; return; }
+    const requestId = ++startSeq;
     const ae = document.activeElement; target = ae && isField(ae) && vis(ae) && !ae.closest('.scanbar') ? ae : null;
-    if (localReady !== 'available') { checkLocal().then(st => { privBadge(); if (st === 'available' || cloudOK()) startRec(); else { stat('🔒 ยังไม่ได้เริ่มฟัง'); privacyHelp(); } }); return; }
-    startRec();
+    if (localReady !== 'available') { stat('🔎 กำลังตรวจสอบชุดภาษาไทย…'); checkLocal().then(st => { if (requestId !== startSeq) return; privBadge(); if (st === 'available' || cloudOK()) startRec(); else { stat('🔒 ยังไม่ได้เริ่มฟัง'); privacyHelp(); } }); return; }
+    if (requestId === startSeq) startRec();
   };
   function startRec(again) {
     if (!again) { sess = true; fatal = false; quick = 0; idleRow = 0; clearTimeout(silT); clearTimeout(maxT); silT = maxT = null; }
@@ -2460,7 +2461,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
       sess = false; clearTimeout(silT); clearTimeout(maxT); $('vcFab').classList.remove('on'); if (autoOff) { const why = autoOff; autoOff = ''; setTimeout(() => stat('⏹️ ปิดไมค์อัตโนมัติแล้ว (' + why + ')'), 0); } if (!gotFinal && interimTxt) handle(interimTxt); if (/กำลังฟัง/.test($('vcStat').textContent)) stat(segCount ? '✔️ เสร็จแล้ว — กด 🎤 เพื่อพูดต่อ' : '🎤 หยุดฟังแล้ว'); autoHide(); };
     try { rec.start(); } catch (e) { stat('⚠️ เริ่มฟังไม่ได้: ' + e.message); }
   }
-  let holdT = null, holding = false, holdEnd = 0, ptt = false;
+  let holdT = null, holding = false, holdEnd = 0, ptt = false, startSeq = 0;
   let silT = null, maxT = null, autoOff = '', sess = false, fatal = false, quick = 0, idleRow = 0, recT0 = 0, lastErr = '';
   const getNum = (k, d) => { try { const v = +localStorage.getItem(k); return v > 0 ? v : d; } catch (e) { return d; } };
   const silSec = () => getNum('vcSil', 10), maxSec = () => getNum('vcMax', 60);
@@ -2510,9 +2511,19 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
 
   /* ---------- ค้นหา Antibody จากชื่อที่พูด ---------- */
   const SPOKEN = [['ไซโตเคราติน', 'cytokeratin'], ['ไซโทเคราติน', 'cytokeratin'], ['ไวเมนติน', 'vimentin'], ['แอคติน', 'actin'], ['แอกติน', 'actin'], ['เดสมิน', 'desmin'], ['ไมโอจีนิน', 'myogenin'], ['ซินแนปโตฟิซิน', 'synaptophysin'], ['ซินแนปโทฟิซิน', 'synaptophysin'], ['ไซแนปโตฟิซิน', 'synaptophysin'], ['โครโมกรานิน', 'chromogranin'], ['แคลรีตินิน', 'calretinin'], ['แคลเรตินิน', 'calretinin'], ['อินฮิบิน', 'inhibin'], ['ไซคลิน', 'cyclin'], ['แคดเฮอริน', 'cadherin'], ['เฮอร์', 'her'], ['ทู', '2'], ['พีแพน', 'pan'], ['แพน', 'pan'], ['แคลเดสมอน', 'caldesmon'], ['ไกลโคฟอริน', 'glycophorin'], ['ไทโรโกลบูลิน', 'thyroglobulin'], ['แกรนไซม์', 'granzyme'], ['โพโดพลานิน', 'podoplanin'], ['เมลาน', 'melan'], ['ไมโอดี', 'myod'], ['ไมโอโกลบิน', 'myoglobin'], ['อาร์จิเนส', 'arginase'], ['คาเทนิน', 'catenin'], ['เบต้า', 'beta'], ['เบตา', 'beta'], ['แฟคเตอร์', 'factor'], ['เฮปพาร์', 'heppar'], ['แนปซิน', 'napsin'], ['ไกลพิแคน', 'glypican'], ['ซอกซ์', 'sox'], ['ซ็อกซ์', 'sox'], ['ซินแนปโต', 'synapto'], ['มัม', 'mum'], ['บีซีแอล', 'bcl'], ['ไคหกสิบเจ็ด', 'ki67'], ['คีหกสิบเจ็ด', 'ki67'], ['แอนติ', '']];
+  // ถอดเสียงไทย → อักษรโรมันแบบหยาบ (ใช้เทียบชื่อที่มือถือสะกดเป็นไทยเพี้ยน เช่น เมลานา/เมล่อนเอ → melana/melona)
+  const RC = { 'ก': 'k', 'ข': 'k', 'ค': 'k', 'ฆ': 'k', 'ง': 'ng', 'จ': 'ch', 'ฉ': 'ch', 'ช': 'ch', 'ฌ': 'ch', 'ซ': 's', 'ศ': 's', 'ษ': 's', 'ส': 's', 'ญ': 'y', 'ย': 'y', 'ด': 'd', 'ฎ': 'd', 'ต': 't', 'ฏ': 't', 'ถ': 't', 'ท': 't', 'ธ': 't', 'ฐ': 't', 'ฑ': 't', 'ฒ': 't', 'น': 'n', 'ณ': 'n', 'บ': 'b', 'ป': 'p', 'ผ': 'p', 'พ': 'p', 'ภ': 'p', 'ฝ': 'f', 'ฟ': 'f', 'ม': 'm', 'ร': 'r', 'ล': 'l', 'ฬ': 'l', 'ว': 'w', 'ห': 'h', 'ฮ': 'h' };
+  const RV = { 'า': 'a', 'ะ': 'a', 'ั': 'a', 'ิ': 'i', 'ี': 'i', 'ึ': 'ue', 'ื': 'ue', 'ุ': 'u', 'ู': 'u', 'ำ': 'am', 'ๅ': 'a' };
+  function roman(x) {
+    x = String(x).replace(/.์/g, '').replace(/[่้๊๋็]/g, '').replace(/([เแโไใ])([ก-ฮ])/g, '$2$1');
+    let o = ''; for (let i = 0; i < x.length; i++) { const ch = x[i], pv = x[i - 1];
+      if (RC[ch]) o += RC[ch]; else if (RV[ch]) o += RV[ch]; else if (ch === 'เ') o += 'e'; else if (ch === 'แ') o += 'ae'; else if (ch === 'โ') o += 'o'; else if (ch === 'ไ' || ch === 'ใ') o += 'ai';
+      else if (ch === 'อ') o += (pv && RC[pv]) ? 'o' : ''; else o += ch; }
+    return o;
+  }
   function abKeys(s) {
     let t = lc(s); SPOKEN.forEach(([th, en]) => { t = t.split(th).join(en); });
-    return [...new Set([s, translit(s), translit(t), t].filter(x => !/[ก-๙]/.test(x)).map(x => IHCParser.key(x)).filter(Boolean))]; // ข้ามคำที่ยังมีภาษาไทยปน (กันจับผิดตัว)
+    return [...new Set([s, translit(s), translit(t), t, roman(translit(t))].filter(x => !/[ก-๙]/.test(x)).map(x => IHCParser.key(x)).filter(Boolean))]; // ข้ามคำที่ยังมีภาษาไทยปน (กันจับผิดตัว)
   }
   function lev(a, b) { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
   function findAbVoice(s) {
@@ -2530,8 +2541,17 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
         if (d <= lim && d < bd) { bd = d; best = a; }
       }
     }
-    if (best) abHow = 'fuzzy';
-    return best;
+    if (best) { abHow = 'fuzzy'; return best; }
+    // ฟังเพี้ยนมาก: รับเฉพาะเมื่อใกล้เคียงตัวเดียวชัดเจน (ห่างจากอันดับสองอย่างน้อย 2)
+    const C = abCands(s, 2);
+    if (C[0] && C[0].r <= 0.4 && (!C[1] || C[1].d - C[0].d >= 2)) { abHow = 'fuzzy'; return C[0].a; }
+    return null;
+  }
+  function abCands(s, n) {   // ชื่อที่ใกล้เคียงที่สุด (ไว้เสนอให้เลือก)
+    const ks = abKeys(s); if (!ks.length) return [];
+    return db.abs.map(a => { const ak = a.key || IHCParser.key(a.name), nk = IHCParser.key(a.name); let d = 1e9, r = 9;
+      ks.forEach(k => { if (k.length < 2) return; const dg = x => x.replace(/\D/g, ''); if (dg(k) !== dg(nk) && dg(k) !== dg(ak)) return; [ak, nk].forEach(x => { const v = lev(k, x); if (v < d) { d = v; r = v / Math.max(k.length, x.length); } }); });
+      return { a, d, r }; }).filter(x => x.r <= 0.6).sort((x, y) => x.d - y.d || x.r - y.r).slice(0, n || 3);
   }
   function personVal(s) {
     s = String(s).trim(); const ppl = (db.settings.people || []).concat((db.settings.users || []).map(u => u.name));
@@ -2633,7 +2653,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   const SEL_SYN = [['ไม่ผ่าน', 'fail'], ['เฟล', 'fail'], ['ผ่าน', 'pass'], ['พาส', 'pass'], ['อาร์ทียู', 'rtu'], ['คอนเซนเทรต', 'concentrate'], ['คอนเซ็นเทรต', 'concentrate'], ['เข้มข้น', 'concentrate'], ['ยังไม่เปิด', 'ยังไม่เปิด'], ['สต็อก', 'ยังไม่เปิด'], ['เปิดใช้', 'พร้อมใช้'], ['หมดแล้ว', 'หมด'], ['ทิ้ง', 'ทิ้ง']];
   function pickOption(el, v) {
     const o = [...el.options].filter(x => x.value !== '' || x.text.trim()); if (!o.length) return null;
-    if (o.some(x => /^AB-/i.test(x.value))) { const a = findAbVoice(v); if (a) return o.find(x => x.value === a.id) || null; }
+    if (o.some(x => /^AB-/i.test(x.value))) { const a = findAbVoice(v); if (a && abHow !== 'fuzzy') return o.find(x => x.value === a.id) || null; return null; }
     let c = compact(v); const ct = compact(translit(v)), cr = compact(v);
     for (const [th, en] of SEL_SYN) if (c.includes(th)) { c = en + c; break; }
     let best = null, bs = 0;
@@ -2650,27 +2670,62 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     const el = f.el, L = f.clean, type = (el.type || '').toLowerCase();
     let v = String(raw).replace(/^\s*(คือ|เป็น|ได้|=|:)\s*/, '').replace(/[\s,.]+$/, '').trim();
     if (!v) return null;
+    const list = el.getAttribute('list');
+    const abSel = el.tagName === 'SELECT' && [...el.options].some(x => /^AB-/i.test(x.value));
+    if (abSel || list === 'dl_abs' || /^antibody|ชื่อ antibody/i.test(L)) return abConvert(f, v, abSel);
     if (el.tagName === 'SELECT') { const o = pickOption(el, v); return o ? { v: o.value, show: o.text } : { err: 'ไม่พบตัวเลือก "' + v + '"' }; }
     if (type === 'date') { const d = dateVal(v); return d ? { v: d, show: fmtD(d) } : { err: 'อ่านวันที่ไม่ได้ "' + v + '"' }; }
     if (type === 'time') { const t = timeVal(v); return t ? { v: t } : { err: 'อ่านเวลาไม่ได้ "' + v + '"' }; }
     if (type === 'month') { const d = dateVal(v); return d ? { v: d.slice(0, 7) } : { err: 'อ่านเดือนไม่ได้' }; }
     if (type === 'number') { const n = numVal(v, f.label + ' ' + L); return n !== '' ? { v: n } : { err: 'ไม่พบตัวเลขใน "' + v + '"' }; }
-    const list = el.getAttribute('list');
-    if (list === 'dl_abs' || /^antibody|ชื่อ antibody/i.test(L)) { const a = findAbVoice(v); if (a) return { v: a.name }; const t = translit(v); return { v: /[ก-๙]/.test(t) ? v : t.replace(/\s+(?=\d)|(?<=\d)\s+/g, '') }; }
     if (list === 'dl_people' || /^ผู้|แพทย์/.test(L)) return { v: personVal(v) };
     if (/dilution/i.test(L)) return { v: dilVal(v) };
     if (/^lot|\/ lot|^clone|รหัส|^sn|บล็อกต้นทาง|^code/i.test(L) || /lot/i.test(el.id)) return { v: codeVal(v) };
     if (/ที่เก็บ/.test(L)) return { v: normNum(v) };
     return { v };
   }
+  /* ----- ช่อง Antibody: ตรงเป๊ะ = กรอกเลย · ใกล้เคียง = ถามยืนยัน · ชื่อใหม่ (เฉพาะทะเบียน/รับเข้า) = ทวนแล้วถามยืนยัน ----- */
+  function spellAb(n) { return String(n).replace(/[A-Za-z]/g, ch => ' ' + ch.toUpperCase() + ' ').replace(/\s+/g, ' ').trim(); }
+  function newAbName(v) { const t = translit(v); if (/[ก-๙]/.test(t)) return null; const n = t.replace(/\s+(?=\d)|(?<=\d)\s+/g, '').replace(/\s+/g, ' ').trim(); return n.length >= 2 ? n : null; }
+  function abConvert(f, v, abSel) {
+    const el = f.el;
+    const pick = a => { if (!abSel) return { v: a.name, show: a.name }; const o = [...el.options].find(x => x.value === a.id); return o ? { v: o.value, show: cleanLabel(o.text) || a.name } : null; };
+    const allowNew = !abSel && (/ชื่อใหม่/.test(f.label) || (!el.getAttribute('list') && /^ชื่อ antibody/i.test(f.clean)));
+    const asNew = () => { const nm = newAbName(v); return nm ? { v: nm, show: nm + ' (ชื่อใหม่)', how: 'new', q: 'เพิ่มชื่อใหม่ ' + spellAb(nm) + ' ใช่ไหม', txt: 'ได้ยิน “' + String(v).trim() + '”\nเพิ่มเป็นชื่อ Antibody ใหม่: ' + nm + ' ใช่ไหม?' } : null; };
+    const a = findAbVoice(v), how = abHow;
+    if (a && how !== 'fuzzy') { const r = pick(a); return r || { err: a.name + ' ไม่อยู่ในตัวเลือกของช่องนี้' }; }
+    if (a) {
+      const r = pick(a);
+      if (r) return { confirm: Object.assign(r, { how: 'fuzzy', q: 'หมายถึง ' + a.name + ' ใช่ไหม', txt: 'ได้ยิน “' + String(v).trim() + '”\nหมายถึง ' + a.name + ' ใช่ไหม?', alt: allowNew ? asNew() : null }) };
+    }
+    if (allowNew) { const n = asNew(); return n ? { confirm: n } : { err: 'ฟังชื่อ “' + v + '” เป็นตัวอักษรอังกฤษไม่ได้ — กรุณาพิมพ์ชื่อเอง' }; }
+    const c = abCands(v, 3).map(x => x.a.name);
+    return { err: 'ไม่พบชื่อ Antibody “' + v + '”' + (c.length ? ' อาจหมายถึง ' + c.join(' / ') : '') + ' — ยังไม่ได้กรอกข้อมูล' };
+  }
+  const pendConf = [];
+  function applyField(f, r, raw, how) {
+    f.el.value = r.v; fire(f.el); lastEl = f.el; filled.set(f.el, { f, r });
+    const isAb = f.el.getAttribute('list') === 'dl_abs' || /^antibody|ชื่อ antibody/i.test(f.clean) || (f.el.tagName === 'SELECT' && [...f.el.options].some(o => /^AB-/i.test(o.value)));
+    if (isAb) { let g = null; if (how === undefined) { const x = findAbVoice(raw); g = x ? x.id : null; how = abHow; } learnQ.set(f.el, { spoken: String(raw).trim(), guess: g, how }); }
+    f.el.classList.remove('vcok'); void f.el.offsetWidth; f.el.classList.add('vcok'); setTimeout(() => f.el.classList.remove('vcok'), 2500);
+    return '<span class="b ok">' + esc(cleanLabel(f.label) || 'ช่อง') + ' = ' + esc(r.show || r.v) + '</span>';
+  }
   function setField(f, raw, done) {
     const r = convert(f, raw); if (!r) return false;
     if (r.err) { done.push('<span class="b warn">' + esc(cleanLabel(f.label) || 'ช่อง') + ': ' + esc(r.err) + '</span>'); return false; }
-    f.el.value = r.v; fire(f.el); lastEl = f.el; filled.set(f.el, { f, r });
-    const isAb = f.el.getAttribute('list') === 'dl_abs' || /^antibody|ชื่อ antibody/i.test(f.clean) || (f.el.tagName === 'SELECT' && [...f.el.options].some(o => /^AB-/i.test(o.value)));
-    if (isAb) { const g = findAbVoice(raw); learnQ.set(f.el, { spoken: String(raw).trim(), guess: g ? g.id : null, how: abHow }); }
-    f.el.classList.remove('vcok'); void f.el.offsetWidth; f.el.classList.add('vcok'); setTimeout(() => f.el.classList.remove('vcok'), 2500);
-    done.push('<span class="b ok">' + esc(cleanLabel(f.label) || 'ช่อง') + ' = ' + esc(r.show || r.v) + '</span>'); return true;
+    if (r.confirm) { pendConf.push({ f, raw, c: r.confirm }); done.push('<span class="b warn">' + esc(cleanLabel(f.label) || 'ช่อง') + ': ❓ ' + esc(r.confirm.show) + ' — รอยืนยัน</span>'); return false; }
+    done.push(applyField(f, r, raw)); return true;
+  }
+  async function runConfirms(list) {
+    let ok = 0;
+    for (const p of list) {
+      if (!document.contains(p.f.el)) continue;
+      let c = p.c, yes = await ask(c.q, c.txt);
+      if (!yes && c.alt) { c = c.alt; yes = await ask(c.q, c.txt); }
+      if (yes) { addRes(applyField(p.f, c, p.raw, c.how)); ok++; }
+      else addRes('<span class="b warn">' + esc(cleanLabel(p.f.label) || 'ช่อง') + ': ไม่ได้กรอก — พูดใหม่หรือพิมพ์เอง</span>');
+    }
+    return ok;
   }
 
   /* ---------- คำสั่ง ---------- */
@@ -2683,7 +2738,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     [/^(?:(?:ไป|เปิด)(?:ที่)?(?:หน้า|เมนู)?(?:ทะเบียน)?|ทะเบียน)(?:คอนโทรลบล็อก|controlblock)/i, 'cb'],
     [/^(?:ไป|เปิด)?(?:ที่)?(?:หน้า|เมนู)?(?:บันทึก)?การใช้(?:แอนติบอดี้?)?/, 'use'],
     [/^(?:ไป|เปิด)(?:ที่)?(?:หน้า|เมนู)?(?:วางแผน|ต้นทุน|คาดการณ์|สั่งซื้อ)/, 'plan'],
-    [/^(?:ไป|เปิด)?(?:ที่)?(?:หน้า|เมนู)?(?:บันทึก)?(?:อุณหภูมิ|วัดอุณหภูมิ)/, 'temp'],
+    [/^(?:ไป|เปิด)?(?:ที่)?(?:หน้า|เมนู)?(?:บันทึก|วัด)?(?:อุ[ณนน่]?ห?ภูมิ|อุ่นหภูมิ)/, 'temp'],
     [/^(?:ไป|เปิด)(?:ที่)?(?:หน้า|เมนู)?(?:ตั้งค่า|สำรอง|แบ็คอัพ|backup)/i, 'set']
   ];
   function findSaveBtn(near) {
@@ -2704,6 +2759,13 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     if (m) { const a = findAbVoice(m[1]); if (a) { abDetail(a.id); done.push('<span class="b blue">เปิดข้อมูล ' + esc(a.name) + '</span>'); } else done.push('<span class="b warn">ไม่พบ Antibody "' + esc(m[1]) + '"</span>'); return ''; }
     if (/^(?:ลงทะเบียน|เพิ่ม)(?:คอนโทรล)?บล็อก(?:คอนโทรล)?(?:ใหม่)?/.test(c) && typeof editCB === 'function') { const mm = c.match(/^(?:ลงทะเบียน|เพิ่ม)(?:คอนโทรล)?บล็อก(?:คอนโทรล)?(?:ใหม่)?/); if (curTab !== 'cb') go('cb'); editCB(); done.push('<span class="b blue">ลงทะเบียนบล็อกใหม่</span>'); return cutC(t, mm[0].length); }
     if (/^เพิ่มแอนติบอดี้?(?:ใหม่)?/.test(c) && typeof editAb === 'function') { const mm = c.match(/^เพิ่มแอนติบอดี้?(?:ใหม่)?/); if (curTab !== 'reg') go('reg', 'abs'); editAb(); done.push('<span class="b blue">เพิ่ม Antibody ใหม่</span>'); return cutC(t, mm[0].length); }
+    { const fm = c.match(/^(?:ไป|เปิด)(?:ที่)?(?:หน้า|เมนู)(.+)$/); if (fm && !PAGES.some(([re]) => re.test(c))) {   // ฟังชื่อหน้าเพี้ยน → เดาจากชื่อเมนูที่ใกล้ที่สุด
+      const q = fm[1]; let best = null, bs = 0;
+      const AL = { dash: ['หน้าหลัก', 'แดชบอร์ด', 'ภาพรวม'], reg: ['ทะเบียน', 'แอนติบอดี', 'สต็อก'], qc: ['คิวซี', 'ไดลูชั่น'], cb: ['คอนโทรลบล็อก', 'บล็อก'], use: ['การใช้', 'ตัดสต็อก', 'แอลไอเอส'], plan: ['วางแผน', 'ต้นทุน', 'คาดการณ์'], temp: ['อุณหภูมิ', 'ตู้เย็น', 'วอเตอร์บาธ'], set: ['ตั้งค่า', 'สำรอง', 'แบ็คอัพ'] };
+      const qn = q.replace(/^(?:บันทึก|ทะเบียน)(?=.{3,})/, '');
+      TABS.forEach(T => [compact(T.th), ...(AL[T.id] || [])].forEach(k => { [q, qn].forEach(x => { const qq = x.slice(0, k.length + 1); const v = 1 - lev(qq, k) / Math.max(qq.length, k.length); if (v > bs) { bs = v; best = T; } }); }));
+      if (best && bs >= 0.55) { navSay = best.th; navAlready = curTab === best.id; if (!navAlready) { closeModal(); go(best.id); done.push('<span class="b blue">ไปหน้า ' + esc(best.th) + '</span>'); } return ''; }
+    } }
     for (const [re, tab, s] of PAGES) {
       const mm = c.match(re); if (!mm) continue;
       const md = $('modal'); if (md && !md.classList.contains('hidden') && tab !== 'reg') continue;
@@ -2718,12 +2780,16 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
 
   /* ---------- แปลงประโยค → กรอกช่อง ---------- */
   let navSay = '', navAlready = false;
+  let saving = false, quietUntil = 0;
   function handle(raw) {
+    if ((saving && !askFin) || Date.now() < quietUntil || (TTS && speechSynthesis.speaking)) return;   // กันไมค์ได้ยินเสียงพูดของระบบเอง / เสียงหลังบันทึก
     segCount++; const done = [];
     $('vcTxt').innerHTML = '🗣️ ' + esc(raw.trim());
     let t = ' ' + raw.trim() + ' ';
     // สั่งบันทึกท้ายประโยค
-    let wantSave = false; t = t.replace(/(?<!ผู้)\s*(?:กด)?(?:บันทึก(?:เลย|ได้เลย|ข้อมูล)?|เซฟ|save|ตกลงบันทึก)\s*$/i, () => { wantSave = true; return ' '; });
+    t = t.replace(/\s*(?:ค่ะ|คะ|ครับ|คับ|นะ|หน่อย|ด้วย|จ้ะ|จ้า)+\s*$/, ' ');
+    const isNav = /^\s*(?:ไป|เปิด)(?:ที่)?\s*(?:หน้า|เมนู)/.test(t);
+    let wantSave = false; if (!isNav) t = t.replace(/(?<!ผู้)\s*(?:กด)?(?:บันทึก(?:เลย|ได้เลย|ข้อมูล)?|เซฟ|save|ตกลงบันทึก)\s*$/i, () => { wantSave = true; return ' '; });
     navSay = ''; t = command(t.trim(), done);
     if (navSay && !t.trim() && !wantSave && ttsOn() && TTS) {      // สั่งไปหน้าอย่างเดียว → พูดตอบ แล้วฟังต่อ
       const say = (navAlready ? 'อยู่ที่หน้า ' : 'ไปที่หน้า ') + navSay.replace(/\//g, ' ') + ' แล้วค่ะ';
@@ -2743,8 +2809,24 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     const ans = t.trim() && !wantSave ? answer(t) : null;
     if (ans) { $('vcRes').innerHTML = done.join(' ') + '<div class="alert info" style="margin:6px 0">💬 ' + esc(ans) + '</div>'; vcStop(); waitIdle().then(() => speak(ans)); return; }
     let F = fields();
-    if (t.trim()) { const pg = findPage(t, F); if (pg) { go(pg[0], pg[1]); F = fields(); done.push('<span class="b blue">' + pg[2] + ' ไปหน้า ' + pg[3] + ' ให้แล้ว</span>'); } }
+    if (t.trim() && !navSay && !wantSave) { const pg = findPage(t, F); if (pg) { go(pg[0], pg[1]); F = fields(); done.push('<span class="b blue">' + pg[2] + ' ไปหน้า ' + pg[3] + ' ให้แล้ว</span>'); } }
+    pendConf.length = 0;
     if (t.trim()) fill(t, F, done);
+    if (pendConf.length) {   // มีชื่อที่ต้องยืนยัน → ถามทีละช่อง แล้วค่อยบันทึก (ถ้าสั่ง)
+      const list = pendConf.splice(0), saveAfter = wantSave && !done.some(x => /ไม่รู้ว่า/.test(x));
+      $('vcRes').innerHTML = done.join(' ');
+      vcStop();
+      waitIdle().then(() => runConfirms(list)).then(n => {
+        if (saveAfter && n === list.length) {
+          const btn = findSaveBtn(lastEl && document.contains(lastEl) ? lastEl : (F[0] || {}).el);
+          if (btn) { addRes('<span class="b blue">💾 เตรียมบันทึก</span>'); setTimeout(() => voiceSave(btn), 200); } else addRes('<span class="b warn">ไม่พบปุ่มบันทึกในหน้านี้</span>');
+        } else if (wantSave) { stat('✋ ยังไม่บันทึก'); addRes('<span class="b bad">✋ ยังไม่บันทึก — มีช่องที่ยังไม่ได้กรอก แก้แล้วพูด “บันทึก” ใหม่</span>'); speak('ยังไม่บันทึก มีช่องที่ยังไม่ได้กรอก'); }
+        else if (n) { stat('✔️ กรอกแล้ว'); addRes('<span class="b warn">⏳ ยังไม่บันทึก — พูด “บันทึก” เพื่อให้ระบบทวนแล้วบันทึก</span>'); }
+        else stat('✋ ไม่ได้กรอก');
+        autoHide();
+      });
+      return;
+    }
     if (!wantSave && done.length && done.every(x => /ไม่รู้ว่า|ไม่พบ/.test(x)) && ttsOn() && TTS) {   // ฟังไม่เข้าใจ → บอกด้วยเสียง ไม่ต้องดูจอ แล้วฟังต่อ
       $('vcRes').innerHTML = done.join(' '); const keep = $('vcRes').innerHTML;
       vcStop(); waitIdle().then(() => speak('ไม่เข้าใจค่ะ กรุณาพูดใหม่')).then(() => { const p = $('vcPanel'); if (!ptt && p && !p.classList.contains('hidden')) { window.vcStart(); $('vcRes').innerHTML = keep; } });
@@ -2930,6 +3012,10 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     return null;
   }
   async function voiceSave(btn) {
+    if (saving) return; saving = true; vcStop();
+    try { return await voiceSave0(btn); } finally { saving = false; quietUntil = Date.now() + 2500; }
+  }
+  async function voiceSave0(btn) {
     await waitIdle();
     let rb = readback();
     if (!rb) { // ไม่มีช่องที่กรอกด้วยเสียง → ทวนค่าที่อยู่ในฟอร์มของปุ่มนี้แทน
@@ -2937,7 +3023,11 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
       rb = fields().filter(f => box.contains(f.el) && f.el.offsetParent && f.el.value !== '' && f.el.type !== 'checkbox' && !/^(date|time)$/.test(f.el.type) && !/ผู้บันทึก|ผู้ทำ|ผู้ใช้|ผู้รับ|วันที่|เวลา/.test(f.label)).sort((a, b) => a.i - b.i).slice(0, 8).map(f => cleanLabel(f.label) + ' ' + sayVal(f)).join(', ');
       if (!rb) { stat('✋ ยังไม่มีข้อมูลในฟอร์ม — ยังไม่บันทึก'); addRes('<span class="b warn">✋ ยังไม่มีข้อมูลในฟอร์ม — ยังไม่บันทึก</span>'); speak('ยังไม่มีข้อมูล ยังไม่บันทึก'); return; }
     }
-    const ok = await ask(rb ? 'ทวนข้อมูล ' + rb + '. ถูกต้อง บันทึกเลยไหม' : 'บันทึกเลยไหม', rb ? 'ทวนข้อมูล: ' + rb + '\n\nถูกต้อง บันทึกเลยไหม?' : 'บันทึกเลยไหม?');
+    const wasDisabled = !!btn.disabled;
+    btn.disabled = true; btn.dataset.vcLock = '1';
+    let ok = false;
+    try { ok = await ask(rb ? 'ทวนข้อมูล ' + rb + '. ถูกต้อง บันทึกเลยไหม' : 'บันทึกเลยไหม', rb ? 'ทวนข้อมูล: ' + rb + '\n\nถูกต้อง บันทึกเลยไหม?' : 'บันทึกเลยไหม?'); }
+    finally { btn.disabled = wasDisabled; delete btn.dataset.vcLock; }
     if (!ok) { stat('✋ ยังไม่บันทึก — แก้ไขแล้วพูด "บันทึก" ใหม่ได้'); speak('ยังไม่บันทึก แก้ไขได้เลย'); return; }
     const answers = new Map();
     for (let round = 0; round < 6; round++) {
@@ -2967,7 +3057,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   }
 
   /* ----- ถามข้อมูล (ตอบเป็นเสียง) ----- */
-  const QW = /เท่าไหร่|ไว้ไหน|อยู่ไหน|เท่าไร|กี่|หรือยัง|หรือเปล่า|อะไร|ผ่านไหม|ผ่านมั้ย|(หรอ|เหรอ)\s*$|ที่ไหน|ตรงไหน|เมื่อไหร่|เมื่อไร|วันไหน|(บ้าง|ไหม|มั้ย|ยัง)\s*(ครับ|ค่ะ|คะ|คับ|จ๊ะ)?\s*$/;
+  const QW = /เท่าไหร่|ไว้ไหน|อยู่ไหน|เท่าไร|กี่|หรือยัง|หรือเปล่า|อะไร|ผ่านไหม|ผ่านมั้ย|(หรอ|เหรอ)\s*$|ที่ไหน|ตรงไหน|ตัวไหน|อันไหน|เมื่อไหร่|เมื่อไร|วันไหน|(บ้าง|ไหม|มั้ย|ยัง)\s*(ครับ|ค่ะ|คะ|คับ|จ๊ะ)?\s*$/;
   const listTxt = (arr, n) => arr.slice(0, n).join(', ') + (arr.length > n ? ' และอีก ' + (arr.length - n) + ' รายการ' : '');
   function thDate(iso) { if (!iso) return '-'; const [y, m, d] = iso.split('-').map(Number); return d + ' ' + TH_MONTH[m - 1] + ' ' + (y + 543); }
   function answer(t) {
@@ -3006,6 +3096,11 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
       if (s.needOrder) msg += '. ควรสั่งซื้อเพิ่ม'; else if (s.status === 'prep') msg += '. ควรเตรียมเปิดขวดใหม่';
       if (s.expInUse) msg += '. มีขวดที่หมดอายุแล้วแต่ยังใช้งานอยู่';
       return msg;
+    }
+    const GEN = /^(ทั้งหมด|ทุกตัว|ทุกอัน|แต่ละตัว|รวม|หมด|ทั้งหมดเลย)?$/;
+    if (rest.length >= 3 && !GEN.test(compact(rest)) && /คอนโทรล|control|ชิ้นเนื้อควบคุม|ตัวควบคุม|ไดลู|dilution|เจือจาง|ล็อต|ลอต|lot|เก็บ|ที่ไหน|เหลือ|กี่เทส/i.test(c) && !/ทั้งหมด|ทุกตัว|แต่ละ|อะไรบ้าง|ตัวไหนบ้าง/.test(c)) {
+      const C = abCands(rest, 3);
+      return 'ไม่พบ Antibody ชื่อ ' + rest + (C.length ? '. หมายถึง ' + C.map(x => x.a.name).join(' หรือ ') + ' ไหม พูดชื่อนั้นถามใหม่ได้เลย' : '. ลองพูดชื่อใหม่ช้าๆ') + '. ถ้าระบบฟังชื่อนี้ผิดบ่อย พูดว่า จำว่า ' + rest + ' คือ ชื่อที่ถูก';
     }
     if (/ใกล้หมดอายุ/.test(c)) { const bs = db.bottles.filter(b => live(b) && nearExp(b)).sort((x, y) => x.exp.localeCompare(y.exp)); return bs.length ? 'ใกล้หมดอายุภายใน ' + db.settings.expWarnDays + ' วัน มี ' + bs.length + ' ขวด: ' + listTxt(bs.map(b => abName(b.abId) + ' ' + thDate(b.exp)), 6) : 'ไม่มีขวดที่ใกล้หมดอายุ'; }
     if (/หมดอายุ/.test(c)) { const bs = db.bottles.filter(b => b.status === 'ready' && isExp(b)); return bs.length ? 'ขวดที่หมดอายุแล้วแต่ยังใช้งาน ' + bs.length + ' ขวด: ' + listTxt([...new Set(bs.map(b => abName(b.abId)))], 8) : 'ไม่มีขวดที่หมดอายุแล้วแต่ยังใช้งาน'; }
