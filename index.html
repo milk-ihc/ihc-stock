@@ -100,6 +100,13 @@ tr:hover td{background:#fafcff}tr.click{cursor:pointer}
 #vcPanel .vcq button{font-size:15px;padding:8px 14px}
 #vcPanel .vctime{margin:0 0 6px}#vcPanel .vctime select{width:auto;padding:2px 4px;font-size:12px;display:inline-block}
 #vcFab{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#vcFab.hold{transform:scale(1.18);box-shadow:0 0 0 10px rgba(198,40,40,.25)}
+.vchold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#vcFab.hold{transform:scale(1.6);animation:none;background:#c62828;box-shadow:0 0 0 14px rgba(198,40,40,.3),0 0 0 28px rgba(198,40,40,.15);transition:transform .15s}
+.hscan.hold{background:#c62828!important;color:#fff!important;transform:scale(1.1)}
+#vcHoldBub{position:fixed;width:min(80vw,320px);box-sizing:border-box;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);z-index:200;background:#c62828;color:#fff;border-radius:24px;padding:22px 30px;text-align:center;font-size:18px;box-shadow:0 10px 40px #0006;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+#vcHoldBub.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#vcHoldBub .i{font-size:56px;line-height:1.1;animation:vcpulse 1.2s infinite;border-radius:50%}
+@media print{#vcHoldBub{display:none!important}}
 </style></head>
 <body>
 <header><div style="font-size:30px">🧪</div><div><h1>ระบบสต็อก Antibody · IHC</h1><div class="sub">ทะเบียน · QC/Dilution · การใช้ (LIS) · อุณหภูมิ · สแกนบาร์โค้ด · คาดการณ์ · ซิงค์หลายเครื่อง · รูปแยกเก็บ — V8.1 · 🎤 สั่งงานด้วยเสียง · ออกแบบโปรแกรมโดย Phakamas Manop</div></div><div class="sp"></div><div class="clock" id="clock"></div><button class="hscan" onclick="scanOpen()" title="สแกนบาร์โค้ดขวดเพื่อค้นหา / รับเข้า">📷 สแกน</button><div id="cloudchip"></div><div id="userbox" class="row"></div></header>
@@ -2374,16 +2381,32 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   }
   let abHow = null, lastEl = null, rec = null, listening = false, target = null, segCount = 0, gotFinal = false, interimTxt = '', helpOpen = false, hideT = null;
 
+  /* ---------- กดค้าง = พูด · ปล่อยมือ = จบประโยค (ติ๊ดครั้งเดียวตอนกด) ---------- */
+  function holdBub(show) {
+    let d = $('vcHoldBub');
+    if (!d) { d = document.createElement('div'); d.id = 'vcHoldBub'; d.innerHTML = '<div class="i">🎙️</div><b>กำลังฟัง… พูดได้เลย</b><div>ปล่อยมือเมื่อพูดจบ</div>'; document.body.appendChild(d); }
+    d.classList.toggle('show', !!show);
+  }
+  function bindHold(b) {
+    b.classList.add('vchold');
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', e => { if (Date.now() - holdEnd < 700) { e.preventDefault(); return; } ptt = false; vcToggle(); });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('selectstart', e => e.preventDefault());
+    b.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); b._t = 1; down(); }, { passive: false });   // กันเมนูกดค้างของ Android
+    b.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); b._t = 0; if (holding) rel(); else { clearTimeout(holdT); if (Date.now() - holdEnd >= 700) { ptt = false; vcToggle(); } } }, { passive: false });
+    b.addEventListener('touchcancel', () => { b._t = 0; rel(); });
+    b.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') down(); });
+    b.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') rel(); });
+    b.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') rel(); });
+    function down() { if (askFin) return; clearTimeout(holdT); holdT = setTimeout(() => { holding = true; ptt = true; b.classList.add('hold'); ui(); $('vcFab').classList.add('hold'); holdBub(true); try { navigator.vibrate && navigator.vibrate(40); } catch (e) { } if (TTS) speechSynthesis.cancel(); if (!(listening || sess)) vcStart(); else stat('🎙️ กำลังฟัง… พูดได้เลย ปล่อยมือเมื่อพูดจบ'); }, 350); }
+    function rel() { clearTimeout(holdT); if (!holding) return; holding = false; holdEnd = Date.now(); b.classList.remove('hold'); $('vcFab') && $('vcFab').classList.remove('hold'); holdBub(false); stat('⏳ กำลังประมวลผล…'); vcStop(); }
+  }
   /* ---------- UI ---------- */
   function ui() {
     if ($('vcFab')) return;
     const b = document.createElement('button'); b.id = 'vcFab'; b.type = 'button'; b.title = 'พูดสั่งงาน / กรอกข้อมูลด้วยเสียง (Ctrl+M)'; b.textContent = '🎤';
-    b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', () => { if (Date.now() - holdEnd < 600) return; ptt = false; vcToggle(); });
-    // กดค้าง = พูด · ปล่อยมือ = จบประโยค (ติ๊ดครั้งเดียวตอนกด)
-    b.addEventListener('contextmenu', e => e.preventDefault());
-    b.addEventListener('pointerdown', e => { if (askFin) return; clearTimeout(holdT); holdT = setTimeout(() => { holding = true; ptt = true; b.classList.add('hold'); if (TTS) speechSynthesis.cancel(); if (!(listening || sess)) vcStart(); stat('🎙️ กดค้างไว้แล้วพูด — ปล่อยมือเมื่อพูดจบ'); }, 350); });
-    const rel = () => { clearTimeout(holdT); if (!holding) return; holding = false; holdEnd = Date.now(); b.classList.remove('hold'); stat('⏳ กำลังประมวลผล…'); vcStop(); };
-    b.addEventListener('pointerup', rel); b.addEventListener('pointercancel', rel); b.addEventListener('pointerleave', rel);
+    bindHold(b);
     const p = document.createElement('div'); p.id = 'vcPanel'; p.className = 'hidden';
     p.innerHTML = '<div class="vchd"><b id="vcStat">🎤 พูดได้เลย</b><span class="sp"></span><span id="vcPriv" class="b ok" style="font-size:11px;cursor:pointer" onclick="vcPrivTap()">🔒</span><button type="button" class="sm" id="vcTtsBtn" onclick="vcTtsToggle()">🔊</button><button type="button" class="sm" id="vcHelpBtn">❓ วิธีพูด</button><button type="button" class="sm" id="vcClose">✕</button></div><div id="vcTxt" class="vctxt"></div><div id="vcTime" class="small mut vctime"></div><div id="vcAsk"></div><div id="vcRes" class="small"></div><div id="vcHelp" class="hidden small"></div>';
     document.body.appendChild(p); document.body.appendChild(b);
@@ -3041,7 +3064,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   // ปุ่มบนแถบหัว + ปุ่มลอย
   ui();
   const hs = document.querySelector('header .hscan');
-  if (hs && !$('vcHead')) { const b = document.createElement('button'); b.id = 'vcHead'; b.className = 'hscan'; b.type = 'button'; b.title = 'พูดสั่งงาน / กรอกข้อมูลด้วยเสียงภาษาไทย (Ctrl+M)'; b.textContent = '🎤 พูด'; b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', vcToggle); hs.after(b); }
+  if (hs && !$('vcHead')) { const b = document.createElement('button'); b.id = 'vcHead'; b.className = 'hscan'; b.type = 'button'; b.title = 'พูดสั่งงาน / กรอกข้อมูลด้วยเสียงภาษาไทย (Ctrl+M)'; b.textContent = '🎤 พูด'; bindHold(b); hs.after(b); }
   window._vcTest = { checkLocal, cloudOK, answer, readback, yesNo, teach, normNum, translit, codeVal, dateVal, timeVal, numVal, dilVal, findAbVoice, handle, fields };
 })();
 
