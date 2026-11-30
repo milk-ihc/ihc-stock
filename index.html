@@ -2678,6 +2678,7 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
       const mm = c.match(re); if (!mm) continue;
       const md = $('modal'); if (md && !md.classList.contains('hidden') && tab !== 'reg') continue;
       const already = curTab === tab && (!s || (sub[tab] || (tab === 'reg' ? 'abs' : '')) === s);
+      navSay = (TABS.find(x => x.id === tab) || {}).th || tab; if (s && SUBNAME[s]) navSay += ' ' + SUBNAME[s]; navAlready = already;
       if (!already) { closeModal(); go(tab, s); done.push('<span class="b blue">ไปหน้า ' + esc((TABS.find(x => x.id === tab) || {}).th || tab) + (s && SUBNAME[s] ? ' › ' + SUBNAME[s] : '') + '</span>'); }
       // ตัดคำสั่งออก แล้วกรอกส่วนที่เหลือต่อ
       return cutC(t, mm[0].length);
@@ -2686,13 +2687,20 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
   }
 
   /* ---------- แปลงประโยค → กรอกช่อง ---------- */
+  let navSay = '', navAlready = false;
   function handle(raw) {
     segCount++; const done = [];
     $('vcTxt').innerHTML = '🗣️ ' + esc(raw.trim());
     let t = ' ' + raw.trim() + ' ';
     // สั่งบันทึกท้ายประโยค
     let wantSave = false; t = t.replace(/(?<!ผู้)\s*(?:กด)?(?:บันทึก(?:เลย|ได้เลย|ข้อมูล)?|เซฟ|save|ตกลงบันทึก)\s*$/i, () => { wantSave = true; return ' '; });
-    t = command(t.trim(), done);
+    navSay = ''; t = command(t.trim(), done);
+    if (navSay && !t.trim() && !wantSave && ttsOn() && TTS) {      // สั่งไปหน้าอย่างเดียว → พูดตอบ แล้วฟังต่อ
+      const say = (navAlready ? 'อยู่ที่หน้า ' : 'ไปที่หน้า ') + navSay.replace(/\//g, ' ') + ' แล้วค่ะ';
+      $('vcRes').innerHTML = done.join(' '); const keep = $('vcRes').innerHTML;
+      vcStop(); waitIdle().then(() => speak(say)).then(() => { const p = $('vcPanel'); if (p && !p.classList.contains('hidden') && p.style.display !== 'none') { window.vcStart(); $('vcRes').innerHTML = keep; } });
+      return;
+    }
     // QC: เพิ่ม dilution ที่ทดสอบ
     if ($('q_dils') && typeof addDil === 'function') {
       t = normNum(t).replace(/(?:เพิ่ม|ทดสอบ|ลอง)\s*(?:ไดลูชั่น|ไดลูชัน|dilution)?\s*(\d+\s*(?:ต่อ|:|\/)\s*\d+)\s*(เหมาะสม|ติดสีอ่อน|อ่อน|ติดสีเข้มเกิน|เข้มเกิน|เข้ม|พื้นหลังสูง|ไม่ติดสี)?/gi, (_, d, r) => {
@@ -2707,6 +2715,11 @@ load(); save(); tick(); setInterval(tick, 30000); safetyBoot();
     let F = fields();
     if (t.trim()) { const pg = findPage(t, F); if (pg) { go(pg[0], pg[1]); F = fields(); done.push('<span class="b blue">' + pg[2] + ' ไปหน้า ' + pg[3] + ' ให้แล้ว</span>'); } }
     if (t.trim()) fill(t, F, done);
+    if (!wantSave && done.length && done.every(x => /ไม่รู้ว่า|ไม่พบ/.test(x)) && ttsOn() && TTS) {   // ฟังไม่เข้าใจ → บอกด้วยเสียง ไม่ต้องดูจอ แล้วฟังต่อ
+      $('vcRes').innerHTML = done.join(' '); const keep = $('vcRes').innerHTML;
+      vcStop(); waitIdle().then(() => speak('ไม่เข้าใจค่ะ กรุณาพูดใหม่')).then(() => { const p = $('vcPanel'); if (p && !p.classList.contains('hidden')) { window.vcStart(); $('vcRes').innerHTML = keep; } });
+      return;
+    }
     if (wantSave && done.some(x => /ไม่รู้ว่า/.test(x))) {
       done.push('<span class="b bad">✋ ยังไม่บันทึก — มีคำที่ระบบไม่เข้าใจ พูดใหม่ให้ถูก แล้วพูด “บันทึก”</span>');
       vcStop(); waitIdle().then(() => speak('ยังไม่บันทึก มีคำที่ไม่เข้าใจ กรุณาพูดใหม่'));
