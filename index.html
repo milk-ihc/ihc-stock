@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="th"><head>
-<!-- IHC Stock · ออกแบบโปรแกรมโดย Phakamas Manop · © 2026 Phakamas Manop สงวนลิขสิทธิ์ -->
+<!-- IHC Management · ออกแบบโปรแกรมโดย Phakamas Manop · © 2026 Phakamas Manop สงวนลิขสิทธิ์ -->
 <meta name="author" content="Phakamas Manop"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IHC Stock</title>
-<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAFH0lEQVR4Xu3dP27VShTHcS5iC1BGeitISwc9UnYBDeVbxytpYBeR6KGjzQqQUpJFgMyTkWNsz5mZc8aen7+fjuRmxld8c+5chz+XJzt6/vbLzx23R5CHT68vQUsnNduYeM+tVeShQRMxlkTGHRI0IcMiImzXoAkZJTzDdgmakOHBI+yntRdCzPDi0VJV0B4XAEzVNlV05KjdFLAoOYJkT2hiRislrWUFXbIBUCO3OXPQuQsDXnLaMwWdsyAQwdpgMmjrQkA0S4vJoIGebAZt+Y4AWko1uRp06guBvWy1uRg0MePo1hrlDA0pfwXNdEYvllplQkPKo6CZzujNvFkmNKT8CZrpjF5N22VCQwpBQ8rvoDluoHdjw0xoSCFoSCFoSCFoSLnwhhBKmNCQQtCQQtCQQtCQQtCQ8kzq2WT48fFVxqP79OLd1z4vvAITGlIIGlIIGlIIGlIIGlIIGlL4w0kFWt7yO+OttxpM6EwtYx603q93BJ1hr7j22rdHHDmMSqLaOi54r4f/EbRBTnwlZ97o9c+EoBOssZWEPNdyL1WcoR14xDzwWufMmNAbUhMzMsA99+4ZE3pFKqi9Hf369kLQhSKnM8ePcgRdIDrmUat9lBD0gl5eznu5zpYIOlPrqdl6v94RNKQQ9ExvL+O9XW80gs6w18v/Xvv2iKAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAh5ZnUszmYl+//Wb2ibx++H+xqNRC0s62Ip6aPI24/BO3EGvKS8WsJux5naAc1Ma9NbZQh6EpeMY+81zsbgq4QFV/UumdA0IWio4teXxVBF2gVW6t9lBA0pBB0ptZTs/V+vSNoSCFoSOEnhRlyX/5vr68+j8vf3N2/ydjqkdx9z4ygA0xDHo0fqwkbaRw5IIWgnS1N56nU51GHoCGFoCGFoJ2l3vSlPo86BA0p3LYLME5hr/vQsCPoQBwv2uPIASkEDSkEDSkEDSkEDSkEDSnctjuI2+ur/8ZLubm7//cgl9UdJvQBTGMezH8NO4LOcHt9lfFom7V4px+P2FcVQc+8ePe1q9/r3q43GkFDCkFn8n75X3sDOH7cez91BL2g9cv4PGrrXY7W19kDbtsVGKbmzd19wVeuW4qY6ZyPCV0oOrbo9VUR9ArLy3nUfyFhWddyfWd0ef72y88zPnGrHx9fJR/qefywTGZiXseEdmCJ0MJrnTNjQhtYpvSoZFrnhMx03kbQRjlRW+LOiXhEzGkEnaEkai/EbMMZOsNeUe21b48IOlPruFrv1zuOHBUijyCEXIYJXSEquqh1z4AJ7ahmYhOxD4IOYombiP1dhiX58TcUPHx6feEMDSkEDSkEDSkEDSm/gx4O01LPCqczNsyEhhSChpQ/QXPsQK+m7TKhIeVR0Exp9GbeLBMaUv4KmimNXiy1yoSGlMWgmdI4urVGVyc0UeOottrcPHIQNY4m1SRnaEhJBp36jgBasbSYDHpgWQiIZG3QFDRRY0/WmAfmoIkae8iJOTtookZLuTEPqv6mCv/8ASKUhDzKOnLM1WwMLKltqipojiDwVBtz9ZFjjiMISniEPKo6Q68hbFh4hhwa9IiwEXFO3hIyoZcQ97lFTOMlzYIm8vNoFe+SX2fzhaEGf5x0AAAAAElFTkSuQmCC">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAFH0lEQVR4Xu3dP27VShTHcS5iC1BGeitISwc9UnYBDeVbxytpYBeR6KGjzQqQUpJFgMyTkWNsz5mZc8aen7+fjuRmxld8c+5chz+XJzt6/vbLzx23R5CHT68vQUsnNduYeM+tVeShQRMxlkTGHRI0IcMiImzXoAkZJTzDdgmakOHBI+yntRdCzPDi0VJV0B4XAEzVNlV05KjdFLAoOYJkT2hiRislrWUFXbIBUCO3OXPQuQsDXnLaMwWdsyAQwdpgMmjrQkA0S4vJoIGebAZt+Y4AWko1uRp06guBvWy1uRg0MePo1hrlDA0pfwXNdEYvllplQkPKo6CZzujNvFkmNKT8CZrpjF5N22VCQwpBQ8rvoDluoHdjw0xoSCFoSCFoSCFoSLnwhhBKmNCQQtCQQtCQQtCQQtCQ8kzq2WT48fFVxqP79OLd1z4vvAITGlIIGlIIGlIIGlIIGlIIGlL4w0kFWt7yO+OttxpM6EwtYx603q93BJ1hr7j22rdHHDmMSqLaOi54r4f/EbRBTnwlZ97o9c+EoBOssZWEPNdyL1WcoR14xDzwWufMmNAbUhMzMsA99+4ZE3pFKqi9Hf369kLQhSKnM8ePcgRdIDrmUat9lBD0gl5eznu5zpYIOlPrqdl6v94RNKQQ9ExvL+O9XW80gs6w18v/Xvv2iKAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAhhaAh5ZnUszmYl+//Wb2ibx++H+xqNRC0s62Ip6aPI24/BO3EGvKS8WsJux5naAc1Ma9NbZQh6EpeMY+81zsbgq4QFV/UumdA0IWio4teXxVBF2gVW6t9lBA0pBB0ptZTs/V+vSNoSCFoSOEnhRlyX/5vr68+j8vf3N2/ydjqkdx9z4ygA0xDHo0fqwkbaRw5IIWgnS1N56nU51GHoCGFoCGFoJ2l3vSlPo86BA0p3LYLME5hr/vQsCPoQBwv2uPIASkEDSkEDSkEDSkEDSkEDSnctjuI2+ur/8ZLubm7//cgl9UdJvQBTGMezH8NO4LOcHt9lfFom7V4px+P2FcVQc+8ePe1q9/r3q43GkFDCkFn8n75X3sDOH7cez91BL2g9cv4PGrrXY7W19kDbtsVGKbmzd19wVeuW4qY6ZyPCV0oOrbo9VUR9ArLy3nUfyFhWddyfWd0ef72y88zPnGrHx9fJR/qefywTGZiXseEdmCJ0MJrnTNjQhtYpvSoZFrnhMx03kbQRjlRW+LOiXhEzGkEnaEkai/EbMMZOsNeUe21b48IOlPruFrv1zuOHBUijyCEXIYJXSEquqh1z4AJ7ahmYhOxD4IOYombiP1dhiX58TcUPHx6feEMDSkEDSkEDSkEDSm/gx4O01LPCqczNsyEhhSChpQ/QXPsQK+m7TKhIeVR0Exp9GbeLBMaUv4KmimNXiy1yoSGlMWgmdI4urVGVyc0UeOottrcPHIQNY4m1SRnaEhJBp36jgBasbSYDHpgWQiIZG3QFDRRY0/WmAfmoIkae8iJOTtookZLuTEPqv6mCv/8ASKUhDzKOnLM1WwMLKltqipojiDwVBtz9ZFjjiMISniEPKo6Q68hbFh4hhwa9IiwEXFO3hIyoZcQ97lFTOMlzYIm8vNoFe+SX2fzhaEGf5x0AAAAAElFTkSuQmCC">
+<title>IHC Management</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="IHC Stock">
+<meta name="apple-mobile-web-app-title" content="IHC Management">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1565c0">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -109,7 +111,7 @@ tr:hover td{background:#fafcff}tr.click{cursor:pointer}
 @media print{#vcHoldBub{display:none!important}}
 </style></head>
 <body>
-<header><div style="font-size:30px">🧪</div><div><h1>ระบบสต็อก Antibody · IHC</h1><div class="sub">ทะเบียน · QC/Dilution · การใช้ (LIS) · อุณหภูมิ · สแกนบาร์โค้ด · คาดการณ์ · ซิงค์หลายเครื่อง · รูปแยกเก็บ — V8.3 · 🎤 สั่งงานด้วยเสียง · ออกแบบโปรแกรมโดย Phakamas Manop</div></div><div class="sp"></div><div class="clock" id="clock"></div><button class="hscan" onclick="scanOpen()" title="สแกนบาร์โค้ดขวดเพื่อค้นหา / รับเข้า">📷 สแกน</button><div id="cloudchip"></div><div id="userbox" class="row"></div></header>
+<header><div style="font-size:30px">🧪</div><div><h1>IHC Management · ระบบบริหารงาน IHC</h1><div class="sub">สต็อก Antibody · QC/Dilution · การใช้ (LIS) · อุณหภูมิ · ประวัติซ่อม/PM · สแกนบาร์โค้ด · คาดการณ์ · ซิงค์หลายเครื่อง · รูปแยกเก็บ — V8.3 · 🎤 สั่งงานด้วยเสียง · ออกแบบโปรแกรมโดย Phakamas Manop</div></div><div class="sp"></div><div class="clock" id="clock"></div><button class="hscan" onclick="scanOpen()" title="สแกนบาร์โค้ดขวดเพื่อค้นหา / รับเข้า">📷 สแกน</button><div id="cloudchip"></div><div id="userbox" class="row"></div></header>
 <div class="shell"><aside id="nav"></aside><main id="main"></main></div>
 <div id="login" class="login hidden"></div>
 <div id="modal" class="modal hidden" onmousedown="window._mdownBackdrop=(event.target===this)" onclick="if(event.target===this&&window._mdownBackdrop)closeModal();window._mdownBackdrop=false"><div class="mbox"><div class="mhead"><b id="mtitle"></b><button onclick="closeModal()">✕</button></div><div id="mbody"></div><div class="mfoot" id="mfoot"></div></div></div>
@@ -531,7 +533,7 @@ function load() {
   db.settings = Object.assign(d, db.settings || {});
   // ย้ายชื่อหน่วยงานเดิม (MP Lab ไม่ว่าสะกดแบบใดหรือมีอะไรต่อท้าย) เป็นชื่อใหม่ให้อัตโนมัติ
   if (/\bmp\s*lab\b/i.test(String(db.settings.lab || ''))) { db.settings.lab = d.lab; try { localStorage.setItem(LS, JSON.stringify(db)); } catch (e) { } }
-  ['qc', 'usage', 'temps', 'lisImports', 'audit', 'importWarnings', 'blocks'].forEach(k => { if (!Array.isArray(db[k])) db[k] = []; });
+  ['qc', 'usage', 'temps', 'lisImports', 'audit', 'importWarnings', 'blocks', 'docs'].forEach(k => { if (!Array.isArray(db[k])) db[k] = []; });
   db.abs.forEach(a => { if (!a.key) a.key = IHCParser.key(a.name); applyRef(a); });
   markLegacyLots();
   db.blocks.forEach(c => { if (c.status === 'returned') c.status = 'used'; delete c.returnDue; delete c.returned; });
@@ -686,11 +688,12 @@ const TABS = [
   { id: 'use', ico: '📋', th: 'การใช้ Antibody', en: 'บันทึก · นำเข้า LIS' },
   { id: 'plan', ico: '📈', th: 'วางแผน · ต้นทุน', en: 'คาดการณ์ · ต้นทุน · KPI' },
   { id: 'temp', ico: '🌡️', th: 'บันทึกอุณหภูมิ', en: 'ตู้เย็น · Water bath' },
+  { id: 'mnt', ico: '🛠️', th: 'ประวัติซ่อม / PM', en: 'เอกสารเครื่องย้อม IHC' },
   { id: 'set', ico: '💾', th: 'สำรอง / ตั้งค่า', en: 'Backup · นำเข้า Excel' }
 ];
 function renderNav() {
   $('nav').innerHTML = TABS.map(t => '<div class="nav' + (t.id === curTab ? ' active' : '') + '" onclick="go(\'' + t.id + '\')"><div class="ico">' + t.ico + '</div><div><b>' + t.th + '</b><small>' + t.en + '</small></div></div>').join('') +
-    '<div class="foot">IHC Stock V' + VERSION + '<div id="autoft">' + autoFootHtml() + '</div></div>';
+    '<div class="foot">IHC Management V' + VERSION + '<div id="autoft">' + autoFootHtml() + '</div></div>';
 }
 let navDepth = 0;
 const SUBNAME = { abs: 'รายการ Antibody', bt: 'ขวดทั้งหมด', recv: 'รับเข้าใหม่', ref: 'การติดสี / Control', fc: 'คาดการณ์ & สั่งซื้อ', cost: 'ต้นทุนน้ำยา', kpi: 'ตัวชี้วัด (KPI)' };
@@ -709,7 +712,7 @@ function navBar() {
 }
 function render() {
   renderNav();
-  const fn = { dash: rDash, reg: rReg, qc: rQC, cb: rCB, use: rUse, plan: rPlan, temp: rTemp, set: rSet }[curTab];
+  const fn = { dash: rDash, reg: rReg, qc: rQC, cb: rCB, use: rUse, plan: rPlan, temp: rTemp, mnt: rMnt, set: rSet }[curTab];
   $('main').innerHTML = navBar() + fn();
   const after = { reg: afterReg, qc: afterQC, use: afterUse, temp: afterTemp }[curTab]; if (after) after();
   ['f_by', 'q_tester', 'u_by', 'lis_by', 't_by'].forEach(id => { const e = $(id); if (e && !e.value && CUR) { e.value = CUR; if (id === 'lis_by' && lisState) lisState.by = CUR; } });
@@ -1574,7 +1577,7 @@ function saveSet() {
 }
 async function backup() {
   db.lastBackup = new Date().toISOString(); save();
-  const ids = []; db.qc.forEach(q => (q.images || []).forEach(i => { if (i.id && !i.data) ids.push(i.id); }));
+  const ids = []; db.qc.forEach(q => (q.images || []).forEach(i => { if (i.id && !i.data) ids.push(i.id); })); (db.docs || []).forEach(d => ids.push(d.id));
   const imgs = {}; for (const id of ids) { const d = await imgData({ id }); if (d) imgs[id] = d; }
   const missing = ids.length - Object.keys(imgs).length;
   download('IHC_Stock_Backup_' + todayISO() + '.json', ids.length ? JSON.stringify(Object.assign({}, db, { _images: imgs })) : JSON.stringify(db, null, 1), 'application/json');
@@ -1618,7 +1621,7 @@ function showLogin(msg) {
   CUR = ''; try { sessionStorage.removeItem(SS); } catch (e) { }
   $('main').innerHTML = ''; $('nav').innerHTML = '';
   const us = db.settings.users;
-  $('login').innerHTML = '<div class="lbox"><div style="font-size:46px">🧪</div><h2>ระบบสต็อก Antibody · IHC</h2><div class="mut small" style="margin-bottom:14px">' + esc(db.settings.lab) + '</div>' + (msg ? '<div class="alert info">' + esc(msg) + '</div>' : '') +
+  $('login').innerHTML = '<div class="lbox"><div style="font-size:46px">🧪</div><h2>IHC Management</h2><div class="mut small">ระบบบริหารงาน IHC</div><div class="mut small" style="margin-bottom:14px">' + esc(db.settings.lab) + '</div>' + (msg ? '<div class="alert info">' + esc(msg) + '</div>' : '') +
     (us.length ? '<div class="fld"><label>เลือกผู้ใช้</label><div class="ulist">' + us.map((u, i) => '<button class="ubtn" onclick="pickUser(' + i + ')">👤 ' + esc(u.name) + (u.pin ? ' 🔒' : '') + '</button>').join('') + '</div></div><div class="mut small" style="margin:10px 0 6px">— หรือ —</div>' : '<div class="alert info">ยังไม่มีผู้ใช้ในระบบ — พิมพ์ชื่อของคุณเพื่อเริ่มใช้งาน (เพิ่ม/ตั้งรหัส PIN ได้ที่เมนู สำรอง / ตั้งค่า)</div>') +
     '<div class="fld"><label>' + (us.length ? 'ผู้ใช้ใหม่ (พิมพ์ชื่อ-สกุล)' : 'ชื่อ-สกุล') + '</label><input id="lg_new" placeholder="เช่น สมศรี ใจดี" onkeydown="if(event.key===\'Enter\')newUser()"></div><button class="pri" style="width:100%;margin-top:10px" onclick="newUser()">เข้าสู่ระบบ</button><div id="lg_pin"></div><div class="mut small" style="margin-top:16px">ออกแบบโปรแกรมโดย Phakamas Manop · © 2026</div></div>';
   $('login').classList.remove('hidden'); closeModal();
@@ -2347,7 +2350,7 @@ async function imgLocalPut(id, data) { const d = await imgOpen(); return new Pro
 function imgId(s) { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = ((b << 5) + b + c) >>> 0; } return 'IMG-' + a.toString(16) + b.toString(16) + s.length.toString(16); }
 function imgPendList() { try { return JSON.parse(localStorage.getItem(IMG_PEND)) || []; } catch (e) { return []; } }
 function imgPendSet(l) { try { localStorage.setItem(IMG_PEND, JSON.stringify(l)); } catch (e) { } }
-function imgQueue(ids) { const l = imgPendList(); ids.forEach(id => { if (l.indexOf(id) < 0) l.push(id); }); imgPendSet(l); if (cloudCfg()) setTimeout(imgFlush, 1500); }
+function imgQueue(ids) { ids = ids.filter(id => !/^DOC-/.test(id)); if (!ids.length) return; const l = imgPendList(); ids.forEach(id => { if (l.indexOf(id) < 0) l.push(id); }); imgPendSet(l); if (cloudCfg()) setTimeout(imgFlush, 1500); }
 async function imgData(i) {
   if (!i) return null; if (i.data) return i.data;
   try { const l = await imgLocalGet(i.id); if (l) return l; } catch (e) { }
@@ -2373,6 +2376,155 @@ async function migrateImages() {
     if (n && db === my) { log('ย้ายรูป QC ออกจากข้อมูลหลัก', n + ' รูป'); save(); }
   } catch (e) { }
   _migrating = false; if (n) updCloudUI(); imgFlush();
+}
+
+
+/* ================= เอกสารซ่อม / บำรุงรักษาเครื่องย้อม IHC ================= */
+const DOC_KINDS = ['PM บำรุงรักษา', 'ซ่อม / แจ้งเสีย', 'Calibration', 'ใบเสนอราคา / ใบแจ้งหนี้', 'อื่นๆ'];
+const DOC_MAX = 20 * 1024 * 1024;
+let mntQ = '', mntM = '', mntK = '';
+async function docLocalDel(id) { const d = await imgOpen(); return new Promise((res, rej) => { const tx = d.transaction('i', 'readwrite'); tx.objectStore('i').delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+function docIcon(d) { const n = (d.name || '').toLowerCase(); return /\.pdf$/.test(n) ? '📕' : /^image\//.test(d.type) ? '🖼️' : /\.(xlsx?|csv)$/.test(n) ? '📗' : /\.docx?$/.test(n) ? '📘' : /\.(msg|eml)$/.test(n) ? '✉️' : '📄'; }
+function rMnt() {
+  const docs = db.docs || [];
+  const machines = [...new Set(docs.map(d => d.machine).filter(Boolean))].sort();
+  const q = mntQ.trim().toLowerCase();
+  const list = docs.filter(d => (!mntM || d.machine === mntM) && (!mntK || d.kind === mntK) && (!q || [d.name, d.machine, d.kind, d.symptom, d.note, d.by, d.wo, d.caseNo, d.tech].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.at || '').localeCompare(a.at || ''));
+  const totSize = docs.reduce((s, d) => s + (d.size || 0), 0);
+  let h = '<div class="ph"><h2>🛠️ ประวัติซ่อม / บำรุงรักษาเครื่องย้อม IHC</h2><div class="sp"></div><span class="mut small">' + docs.length + ' ไฟล์ · ' + fmtSize(totSize) + '</span></div>';
+  h += '<div class="card"><h3>📤 อัปโหลดเอกสารจากบริษัท</h3>' +
+    '<div id="mnt_drop" ondragover="event.preventDefault();this.style.background=\'#e3eefc\'" ondragleave="this.style.background=\'\'" ondrop="event.preventDefault();this.style.background=\'\';docUpload(event.dataTransfer.files)" ' +
+    'onclick="$(\'mnt_file\').click()" style="border:2px dashed #bcd6f7;border-radius:14px;padding:34px 16px;text-align:center;cursor:pointer">' +
+    '<div style="font-size:40px">📎</div><b style="font-size:16px">แตะเพื่อเลือกไฟล์ PDF</b><div class="small mut">หรือลากไฟล์มาวาง · เลือกได้หลายไฟล์</div>' +
+    '<div class="small" style="margin-top:8px;color:#2e7d32">✨ ไฟล์ Checklist / Service Report ของ Roche: ระบบอ่านชื่อเครื่อง, SN, วันที่, เลข WO, ชื่อช่าง ให้อัตโนมัติ</div></div>' +
+    '<input type="file" id="mnt_file" multiple style="display:none" accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.heic,.doc,.docx,.xls,.xlsx,.csv,.msg,.eml,.txt" onchange="docUpload(this.files);this.value=\'\'">' +
+    '<div class="small mut" style="margin-top:8px">ไฟล์เก็บในเครื่องนี้และรวมอยู่ใน <b>ไฟล์สำรอง</b> · ไม่ซิงค์ขึ้นคลาวด์ · ไม่เกิน 20 MB ต่อไฟล์</div></div>';
+  h += '<div class="card"><h3>📁 เอกสารทั้งหมด</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
+    '<input id="mnt_q" placeholder="🔍 ค้นหาชื่อไฟล์ / หมายเหตุ" value="' + esc(mntQ) + '" oninput="mntQ=this.value;render();refocus(\'mnt_q\')" style="flex:1;min-width:180px;width:auto">' +
+    '<select style="width:auto" onchange="mntM=this.value;render()"><option value="">ทุกเครื่อง</option>' + machines.map(m => '<option' + (m === mntM ? ' selected' : '') + ' value="' + esc(m) + '">' + esc(m) + '</option>').join('') + '</select>' +
+    '<select style="width:auto" onchange="mntK=this.value;render()"><option value="">ทุกประเภท</option>' + DOC_KINDS.map(k => '<option' + (k === mntK ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div>';
+  if (!list.length) h += '<div class="mut" style="padding:20px;text-align:center">' + (docs.length ? 'ไม่พบเอกสารตามเงื่อนไข' : 'ยังไม่มีเอกสาร — อัปโหลดไฟล์แรกด้านบน') + '</div>';
+  else h += '<div style="overflow:auto"><table><thead><tr><th>วันที่</th><th>เครื่อง</th><th>ประเภท</th><th>อาการผิดปกติ</th><th>วันที่แจ้งช่าง</th><th>ไฟล์</th><th>หมายเหตุ / การแก้ไข</th><th>ผู้อัปโหลด</th><th></th></tr></thead><tbody>' +
+    list.map(d => '<tr><td style="white-space:nowrap">' + fmtD(d.date) + '</td><td>' + esc(d.machine || '-') + '</td><td>' + esc(d.kind) + '</td><td style="color:#c62828">' + esc(d.symptom || '') + '</td><td style="white-space:nowrap">' + (d.callDate ? fmtD(d.callDate) : '-') + '</td>' +
+      '<td><a href="#" onclick="docOpen(\'' + d.id + '\');return false">' + docIcon(d) + ' ' + esc(d.name) + '</a> <span class="mut small">' + fmtSize(d.size || 0) + '</span>' + (d.wo || d.tech ? '<br><span class="mut small">' + [d.wo, d.tech && 'ช่าง: ' + d.tech].filter(Boolean).map(esc).join(' · ') + '</span>' : '') + '</td>' +
+      '<td>' + esc(d.note || '') + '</td><td class="small">' + esc(d.by || '') + (d.at ? '<br><span class="mut">' + fmtDT(new Date(d.at)) + '</span>' : '') + '</td>' +
+      '<td style="white-space:nowrap"><button class="sm" onclick="docOpen(\'' + d.id + '\')">👁️ เปิด</button> <button class="sm" onclick="docOpen(\'' + d.id + '\',1)">⬇️</button> <button class="sm" onclick="docEdit(\'' + d.id + '\')">✏️</button> <button class="sm" onclick="docDel(\'' + d.id + '\')">🗑️</button></td></tr>').join('') + '</tbody></table></div>';
+  return h + '</div>';
+}
+/* ----- อ่าน PDF อัตโนมัติ (pdf.js โหลดเมื่อใช้ครั้งแรก · ต้องต่ออินเทอร์เน็ต) ----- */
+const PDFJS_BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+let _pdfjs = null, docPend = [];
+async function pdfLib() {
+  if (_pdfjs) return _pdfjs;
+  const m = await Promise.race([import(PDFJS_BASE + 'pdf.min.mjs'), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 12000))]);
+  m.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.mjs'; return (_pdfjs = m);
+}
+async function pdfText(buf) {
+  const lib = await pdfLib(), pdf = await lib.getDocument({ data: buf }).promise; let out = [];
+  for (let p = 1; p <= Math.min(pdf.numPages, 10); p++) {
+    const tc = await (await pdf.getPage(p)).getTextContent(), rows = [];
+    tc.items.forEach(it => { if (!it.str || !it.str.trim()) return; const y = it.transform[5], x = it.transform[4]; let r = rows.find(r => Math.abs(r.y - y) < 3); if (!r) rows.push(r = { y, it: [] }); r.it.push({ x, w: it.width || 0, s: it.str }); });
+    rows.sort((a, b) => b.y - a.y).forEach(r => { r.it.sort((a, b) => a.x - b.x); let line = '', end = null; r.it.forEach(t => { if (end != null) line += t.x - end > 12 ? '   ' : t.x - end > 1 ? ' ' : ''; line += t.s; end = t.x + t.w; }); out.push(line); });
+  }
+  return out.join('\n');
+}
+function parseServiceDoc(t) {
+  const g = (re, i) => { const m = t.match(re); return m ? (m[i || 1] || '').trim() : ''; }, r = {};
+  r.caseNo = g(/Case\s*(?:number|No\.?)\s*:?\s*(CAS-\d+)/i); r.wo = g(/(WO-\d{5,})/);
+  const inst = g(/Instrument\s*\/\s*Module\s*:\s*(.+?)(?:\s{3,}|\s+Customer\b|$)/im) || g(/(?:Instrument|System)\s*(?:Name|Model)?\s*:\s*(.+?)(?:\s{3,}|$)/im);
+  const sn = g(/Serial\s*(?:Number|No\.?)\s*:\s*([A-Z0-9-]+)/i);
+  if (inst || sn) r.machine = (inst || 'เครื่อง') + (sn ? ' SN ' + sn : '');
+  const dm = t.match(/(?:Visit|Service|Report|Work)\s*Date\s*:?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+  if (dm) { let a = +dm[1], b = +dm[2]; const [mo, da] = a > 12 ? [b, a] : [a, b]; r.date = dm[3] + '-' + String(mo).padStart(2, '0') + '-' + String(da).padStart(2, '0'); r.dateRaw = dm[1] + '/' + dm[2] + '/' + dm[3]; }
+  const lines = t.split('\n'), si = lines.findIndex(l => /Customer\s{2,}.*Roche\s+Support/i.test(l));
+  if (si >= 0 && lines[si + 1]) { const nm = lines[si + 1].trim().split(/\s{3,}/); if (nm.length >= 2) { r.signer = nm[0]; r.tech = nm[nm.length - 1]; } }
+  const cl = g(/Checklist\s+result\s+for\s+(.+?)\s*$/im);
+  r.kind = /\bPM\b|preventive/i.test(cl + ' ' + t.slice(0, 600)) ? DOC_KINDS[0] : /calibrat|verification/i.test(cl) ? DOC_KINDS[2] : /service\s*report|repair|corrective|breakdown|problem/i.test(t) ? DOC_KINDS[1] : /quotation|invoice|ใบเสนอราคา|ใบแจ้งหนี้/i.test(t) ? DOC_KINDS[3] : '';
+  r.symptom = g(/(?:Problem\s*Description|Customer\s*Complaint|Complaint|Symptom|Reported\s*Problem)\s*:\s*(.+)/i);
+  r.fix = g(/(?:Resolution|Action\s*Taken|Work\s*Performed|Corrective\s*Action)\s*:\s*(.+)/i);
+  r.title = cl; return r;
+}
+function docMatchMachine(m) { if (!m) return ''; const sn = (m.match(/SN (\S+)/) || [])[1]; const ex = sn && (db.docs || []).find(d => d.machine && d.machine.includes(sn)); return ex ? ex.machine : m; }
+async function docUpload(files) {
+  files = [...(files || [])]; if (!files.length) return;
+  const big = files.filter(f => f.size > DOC_MAX); if (big.length) alert('ไฟล์ใหญ่เกิน 20 MB จะไม่ถูกอัปโหลด:\n' + big.map(f => f.name).join('\n'));
+  files = files.filter(f => f.size <= DOC_MAX); if (!files.length) return;
+  const lastM = ((db.docs || []).slice().sort((a, b) => (b.at || '').localeCompare(a.at || ''))[0] || {}).machine || '';
+  toast('กำลังอ่านไฟล์…'); docPend = [];
+  for (const f of files) {
+    const buf = await f.arrayBuffer(); let info = {}, ok = false;
+    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { try { info = parseServiceDoc(await pdfText(buf.slice(0))); ok = !!(info.machine || info.wo || info.date); } catch (e) { info = { err: /timeout|fetch|import|module/i.test(String(e)) ? 'net' : 'read' }; } }
+    docPend.push({ f, buf, ok, info, dup: (db.docs || []).some(d => d.name === f.name && d.size === f.size) || (info.wo && (db.docs || []).some(d => d.wo === info.wo && d.name === f.name)),
+      machine: docMatchMachine(info.machine) || lastM, kind: info.kind || DOC_KINDS[0], date: info.date || todayISO(), callDate: '', symptom: info.symptom || '', note: info.fix || '' });
+  }
+  docReview();
+}
+function docReview() {
+  const ms = [...new Set((db.docs || []).map(d => d.machine).filter(Boolean))];
+  const body = '<datalist id="dr_ml">' + ms.map(m => '<option value="' + esc(m) + '">').join('') + '</datalist>' + docPend.map((p, i) => {
+    const I = p.info, chips = [I.wo && 'เลข ' + I.wo, I.caseNo, I.tech && 'ช่าง: ' + I.tech, I.title].filter(Boolean);
+    return '<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">' +
+      '<div><b>' + docIcon({ name: p.f.name, type: p.f.type }) + ' ' + esc(p.f.name) + '</b> <span class="mut small">' + fmtSize(p.f.size) + '</span></div>' +
+      (p.ok ? '<div class="small" style="color:#2e7d32;margin:4px 0">✅ อ่านข้อมูลจาก PDF ได้' + (chips.length ? ' · ' + chips.map(esc).join(' · ') : '') + '</div>'
+        : I.err === 'net' ? '<div class="small" style="color:#b26a00;margin:4px 0">⚠️ อ่านอัตโนมัติไม่ได้ (ไม่มีอินเทอร์เน็ต) — ตรวจชื่อเครื่องด้านล่าง</div>'
+        : /pdf$/i.test(p.f.name) ? '<div class="small" style="color:#b26a00;margin:4px 0">⚠️ ไม่พบข้อมูลในไฟล์ (อาจเป็นไฟล์สแกน) — ตรวจชื่อเครื่องด้านล่าง</div>' : '') +
+      (p.dup ? '<div class="small" style="color:#c62828">⚠️ มีไฟล์นี้อยู่แล้ว — ติ๊กออกถ้าไม่ต้องการบันทึกซ้ำ</div>' : '') +
+      '<label class="small" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" style="width:auto;margin:0" id="dr_on' + i + '"' + (p.dup ? '' : ' checked') + '> บันทึกไฟล์นี้</label>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:6px">' +
+      '<label class="small" style="grid-column:1/-1">เครื่องย้อม<br><input id="dr_m' + i + '" list="dr_ml" style="width:100%" value="' + esc(p.machine) + '"></label>' +
+      '<label class="small">ประเภท<br><select id="dr_k' + i + '" style="width:100%">' + DOC_KINDS.map(k => '<option' + (k === p.kind ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></label>' +
+      '<label class="small">วันที่ซ่อม / เข้า PM' + (I.dateRaw ? ' <span class="mut">(ในไฟล์: ' + esc(I.dateRaw) + ')</span>' : '') + '<br><input id="dr_d' + i + '" type="date" style="width:100%" value="' + esc(p.date) + '"></label></div>' +
+      '<details style="margin-top:8px"' + (p.symptom || p.kind === DOC_KINDS[1] ? ' open' : '') + '><summary class="small" style="cursor:pointer">➕ อาการผิดปกติ / วันที่แจ้งช่าง (ไม่บังคับ)</summary>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:6px">' +
+      '<label class="small">วันที่แจ้งช่าง<br><input id="dr_c' + i + '" type="date" style="width:100%"></label>' +
+      '<label class="small" style="grid-column:1/-1">อาการผิดปกติของเครื่อง<br><textarea id="dr_s' + i + '" rows="2" style="width:100%">' + esc(p.symptom) + '</textarea></label>' +
+      '<label class="small" style="grid-column:1/-1">หมายเหตุ / การแก้ไข<br><textarea id="dr_n' + i + '" rows="2" style="width:100%">' + esc(p.note) + '</textarea></label></div></details></div>';
+  }).join('');
+  openModal('ตรวจสอบก่อนบันทึก (' + docPend.length + ' ไฟล์)', body, [{ label: '💾 บันทึก', cls: 'pri', fn: docSaveAll }]);
+}
+async function docSaveAll() {
+  let n = 0; const ms = new Set();
+  for (let i = 0; i < docPend.length; i++) {
+    const p = docPend[i]; if (!$('dr_on' + i).checked) continue;
+    try {
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(new Blob([p.buf], { type: p.f.type || (/\.pdf$/i.test(p.f.name) ? 'application/pdf' : '') })); });
+      const id = uid('DOC'); await imgLocalPut(id, data); const I = p.info, machine = $('dr_m' + i).value.trim();
+      db.docs.push({ id, name: p.f.name, type: p.f.type || '', size: p.f.size, machine, kind: $('dr_k' + i).value, date: $('dr_d' + i).value || todayISO(), callDate: $('dr_c' + i).value || '',
+        symptom: $('dr_s' + i).value.trim(), note: $('dr_n' + i).value.trim(), wo: I.wo || '', caseNo: I.caseNo || '', tech: I.tech || '', signer: I.signer || '', by: CUR || '', at: new Date().toISOString() });
+      n++; if (machine) ms.add(machine);
+    } catch (e) { alert('บันทึก ' + p.f.name + ' ไม่สำเร็จ: ' + (e && e.message || e)); }
+  }
+  docPend = []; closeModal();
+  if (n) { commit('อัปโหลดเอกสารเครื่องย้อม', n + ' ไฟล์ · ' + ([...ms].join(', ') || '-')); toast('บันทึกเรียบร้อย ' + n + ' ไฟล์'); }
+}
+async function docOpen(id, dl) {
+  const d = db.docs.find(x => x.id === id); if (!d) return;
+  let data = null; try { data = await imgLocalGet(id); } catch (e) { }
+  if (!data) { alert('ไม่พบไฟล์ในเครื่องนี้ (อาจอัปโหลดจากเครื่องอื่น หรือข้อมูลเบราว์เซอร์ถูกล้าง) — กู้คืนจากไฟล์สำรองหรืออัปโหลดใหม่'); return; }
+  const blob = await (await fetch(data)).blob(), url = URL.createObjectURL(blob);
+  const viewable = /pdf|^image\/|^text\//.test(blob.type || d.type);
+  if (!dl && viewable) { const w = window.open(url, '_blank'); if (!w) { dl = 1; } }
+  if (dl || !viewable) { const a = document.createElement('a'); a.href = url; a.download = d.name; a.click(); }
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function docEdit(id) {
+  const d = db.docs.find(x => x.id === id); if (!d) return;
+  openModal('แก้ไขรายละเอียดเอกสาร', '<div class="small mut">' + docIcon(d) + ' ' + esc(d.name) + '</div><br>' +
+    '<label class="small">เครื่องย้อม<br><input id="de_m" style="width:100%" value="' + esc(d.machine || '') + '"></label><br><br>' +
+    '<label class="small">ประเภท<br><select id="de_k">' + DOC_KINDS.map(k => '<option' + (k === d.kind ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></label><br><br>' +
+    '<label class="small">วันที่<br><input id="de_d" type="date" value="' + esc(d.date || '') + '"></label><br><br>' +
+    '<label class="small">วันที่แจ้งช่าง<br><input id="de_c" type="date" value="' + esc(d.callDate || '') + '"></label><br><br>' +
+    '<label class="small">อาการผิดปกติของเครื่อง<br><textarea id="de_s" rows="3" style="width:100%">' + esc(d.symptom || '') + '</textarea></label><br><br>' +
+    '<label class="small">หมายเหตุ / การแก้ไข<br><textarea id="de_n" rows="2" style="width:100%">' + esc(d.note || '') + '</textarea></label>',
+    [{ label: '💾 บันทึก', cls: 'pri', fn: () => { d.machine = $('de_m').value.trim(); d.kind = $('de_k').value; d.date = $('de_d').value; d.note = $('de_n').value.trim(); d.symptom = $('de_s').value.trim(); d.callDate = $('de_c').value; closeModal(); commit('แก้ไขเอกสารเครื่องย้อม', d.name); } }]);
+}
+function docDel(id) {
+  const d = db.docs.find(x => x.id === id); if (!d) return;
+  if (!confirm('ลบเอกสาร "' + d.name + '" ?\nลบแล้วกู้คืนไม่ได้ (ยกเว้นจากไฟล์สำรองเก่า)')) return;
+  db.docs = db.docs.filter(x => x.id !== id); docLocalDel(id).catch(() => { });
+  commit('ลบเอกสารเครื่องย้อม', d.name + ' · ' + (d.machine || '-'));
 }
 
 /* ================= BOOT ================= */
