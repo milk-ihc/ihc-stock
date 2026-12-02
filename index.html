@@ -2163,9 +2163,19 @@ async function autoPick() {
   } catch (e) { if (e.name !== 'AbortError') alert('ตั้งไฟล์ไม่สำเร็จ: ' + e.message); }
 }
 async function autoPerm() {
-  if (!autoFile) return;
-  try { let p = await autoFile.queryPermission({ mode: 'readwrite' }); if (p !== 'granted') p = await autoFile.requestPermission({ mode: 'readwrite' }); autoInfo.perm = p; if (p === 'granted') await writeAutoFile(JSON.stringify(db)); } catch (e) { autoInfo.err = e.message; }
+  if (!autoFile) { go('set'); return; }
+  let p = 'prompt';
+  try {
+    p = await autoFile.queryPermission({ mode: 'readwrite' });
+    if (p !== 'granted') p = await autoFile.requestPermission({ mode: 'readwrite' });
+    autoInfo.perm = p;
+    if (p === 'granted') { autoInfo.err = ''; await writeAutoFile(JSON.stringify(db)); }
+  } catch (e) { autoInfo.err = e.message || e.name; }
   updAutoUI();
+  render();
+  if (autoInfo.perm === 'granted' && !autoInfo.err) toast('✅ อนุญาตแล้ว — สำรองอัตโนมัติทำงานต่อ');
+  else if (autoInfo.err) { if (confirm('เปิดไฟล์สำรองเดิมไม่ได้ (' + autoInfo.err + ')\nไฟล์อาจถูกย้าย/เปลี่ยนชื่อ/ลบไปแล้ว\n\nเลือกไฟล์สำรองใหม่เลยไหม?')) autoPick(); }
+  else if (p === 'denied') { if (confirm('เบราว์เซอร์บล็อกการเขียนไฟล์นี้ไว้\n(แก้ได้ที่ไอคอนหน้าช่อง URL → การตั้งค่าเว็บไซต์ → การแก้ไขไฟล์)\n\nหรือเลือกไฟล์สำรองใหม่เลยไหม?')) autoPick(); }
 }
 function autoOff() { if (!confirm('ยกเลิกการสำรองอัตโนมัติลงไฟล์? (ไฟล์เดิมยังอยู่)')) return; autoFile = null; autoInfo = { name: '', perm: '', at: '', err: '' }; idbSet('fh', null).catch(() => { }); commit('ยกเลิกไฟล์สำรองอัตโนมัติ'); }
 function autoFootHtml() {
@@ -2253,6 +2263,7 @@ async function cloudSelfHeal(meta) {
 async function cloudPush(force) {
   if (window._tabLocked) return;
   if (!cloudCfg() || cloud.busy || cloud.applying) { if (cloud.busy) cloudNote(); return; }
+  if (cloud.st === 'conflict' && !force) return;   // รอผู้ใช้เลือกในหน้าต่างชนกันก่อน ไม่ส่งซ้ำ (กันหน้าต่างเด้ง 2 รอบ)
   const h = clHash(clStable()); if (!force && h === clSyncedHash()) { if (cloud.st !== 'ok') clSet('ok'); return; }
   cloud.busy = true; clSet('busy');
   try {
@@ -2278,6 +2289,7 @@ async function cloudApply(j) {
 async function cloudPull(auto) {
   if (window._tabLocked) return;
   if (!cloudCfg() || cloud.busy || cloud.applying) return;
+  if (auto && cloud.st === 'conflict') return;
   cloud.busy = true; if (!auto) clSet('busy');
   try {
     const m = await clReq(null, true);
@@ -2300,7 +2312,7 @@ function cloudConflict(m) {
     '<div class="small"><b>ข้อมูลบนคลาวด์:</b> บันทึกล่าสุด ' + clFmt(m.savedAt) + (m.by ? ' โดย ' + esc(m.by) : '') + (m.summary ? ' · ' + m.summary.abs + ' Antibody · ' + m.summary.bottles + ' ขวด · ใช้ ' + m.summary.usage + ' รายการ' : '') + '<br><b>เครื่องนี้:</b> ' + db.abs.length + ' Antibody · ' + db.bottles.length + ' ขวด · ใช้ ' + db.usage.length + ' รายการ</div>' +
     '<div class="small" style="margin-top:8px">💡 ถ้าไม่มีใครใช้เครื่องอื่น มักเกิดจาก: เปิดโปรแกรมค้างไว้หลายแท็บ/หลายหน้าต่าง · เปิดจากคนละที่ (ลิงก์เว็บ กับไฟล์ในเครื่อง หรือคนละเบราว์เซอร์) · ให้เลือกชุดที่มีงานล่าสุดของคุณ (ดูจำนวนรายการด้านบน)</div>' +
     '<div class="small mut" style="margin-top:8px">ทั้งสองทางมีสำเนากันพลาด: ถ้าเลือกใช้คลาวด์ ข้อมูลเครื่องนี้จะเก็บสำเนาไว้ในเครื่อง · ถ้าเลือกทับคลาวด์ ระบบเก็บข้อมูลเดิมบนคลาวด์ไว้ในโฟลเดอร์สำรองของ Google Drive</div>',
-    [{ label: '⬇️ ใช้ข้อมูลจากคลาวด์', cls: 'pri', fn: async () => { closeModal(); try { clSet('busy'); const j = await clReq(null, false); await cloudApply(j); toast('☁️ ใช้ข้อมูลจากคลาวด์แล้ว'); } catch (e) { clSet('err', e.message); } } },
+    [{ label: '⬇️ ใช้ข้อมูลจากคลาวด์', cls: 'pri', fn: async () => { closeModal(); cloud.busy = true; try { clSet('busy'); const j = await clReq(null, false); cloud.busy = false; await cloudApply(j); toast('☁️ ใช้ข้อมูลจากคลาวด์แล้ว'); } catch (e) { cloud.busy = false; clSet('err', e.message); } } },
      { label: '⬆️ ใช้ข้อมูลเครื่องนี้ทับคลาวด์', fn: async () => { closeModal(); await cloudPush(true); if (cloud.st === 'ok') toast('☁️ ส่งข้อมูลเครื่องนี้ขึ้นคลาวด์แล้ว'); } }]);
 }
 async function cloudConnect() {
@@ -2313,13 +2325,13 @@ async function cloudConnect() {
     const mm = m.meta;
     openModal('☁️ พบข้อมูลอยู่บนคลาวด์แล้ว',
       '<div class="small"><b>บนคลาวด์:</b> บันทึกล่าสุด ' + clFmt(mm.savedAt) + (mm.by ? ' โดย ' + esc(mm.by) : '') + (mm.summary ? '<br>' + mm.summary.abs + ' Antibody · ' + mm.summary.bottles + ' ขวด · ใช้ ' + mm.summary.usage + ' รายการ' : '') + '<br><br><b>เครื่องนี้:</b> ' + db.abs.length + ' Antibody · ' + db.bottles.length + ' ขวด · ใช้ ' + db.usage.length + ' รายการ</div><div class="alert warn" style="margin-top:8px">เครื่องใหม่ที่ยังไม่เคยมีข้อมูลจริง ให้เลือก “ใช้ข้อมูลจากคลาวด์” · เครื่องที่มีข้อมูลหลักอยู่ ให้เลือก “ส่งข้อมูลเครื่องนี้ทับ”</div>',
-      [{ label: '⬇️ ใช้ข้อมูลจากคลาวด์', cls: 'pri', fn: async () => { closeModal(); try { clSet('busy'); const j = await clReq(null, false); await cloudApply(j); toast('☁️ เชื่อมต่อและดึงข้อมูลจากคลาวด์แล้ว'); } catch (e) { clSet('err', e.message); } } },
+      [{ label: '⬇️ ใช้ข้อมูลจากคลาวด์', cls: 'pri', fn: async () => { closeModal(); cloud.busy = true; try { clSet('busy'); const j = await clReq(null, false); cloud.busy = false; await cloudApply(j); toast('☁️ เชื่อมต่อและดึงข้อมูลจากคลาวด์แล้ว'); } catch (e) { cloud.busy = false; clSet('err', e.message); } } },
        { label: '⬆️ ส่งข้อมูลเครื่องนี้ทับคลาวด์', fn: async () => { closeModal(); localStorage.setItem(CL_REV, String(mm.rev)); await cloudPush(true); if (cloud.st === 'ok') toast('☁️ เชื่อมต่อและส่งข้อมูลขึ้นคลาวด์แล้ว'); } }]);
     clSet('ok'); render();
   } catch (e) { clSet('err', e.message || String(e)); alert('เชื่อมต่อไม่สำเร็จ: ' + (e.message || e) + '\n\nตรวจสอบ: ลิงก์ถูกต้อง · รหัสตรงกับในสคริปต์ · Deploy เป็น “Anyone” แล้ว'); }
 }
 function cloudOff() { if (!confirm('ตัดการเชื่อมต่อคลาวด์บนเครื่องนี้? (ข้อมูลบนเครื่องและบนคลาวด์ยังอยู่)')) return; ['ihc_cloud_cfg', 'ihc_cloud_rev', 'ihc_cloud_hash'].forEach(k => localStorage.removeItem(k)); cloud.st = 'off'; updCloudUI(); render(); }
-function cloudSyncNow() { if (cloud.st === 'conflict' && cloud.last) { cloudConflict(cloud.last); return; } cloudPull(false).then(() => cloudPush()); }
+function cloudSyncNow() { if (cloud.st === 'conflict' && cloud.last) { cloudConflict(cloud.last); return; } cloudPull(false).then(() => { if (cloud.st !== 'conflict') return cloudPush(); }); }
 function cloudChip() {
   const c = cloudCfg(); if (!c) return '';
   const t = { ok: ['☁️ ซิงค์แล้ว' + (cloud.at ? ' ' + cloud.at : ''), ''], busy: ['🔄 กำลังซิงค์…', ''], err: ['⚠️ ซิงค์ไม่ได้', 'background:#ffe0b2;color:#8a4b00'], conflict: ['⚠️ ข้อมูลชนกัน — กดเลือก', 'background:#ffcdd2;color:#b71c1c'], off: ['☁️ …', ''] }[cloud.st] || ['☁️', ''];
@@ -2337,8 +2349,8 @@ function updCloudUI() { const e = $('cloudchip'); if (e) e.innerHTML = cloudChip
 function cloudBoot() {
   updCloudUI();
   setInterval(() => { if (document.visibilityState === 'visible' && cloudCfg() && !cloud.busy) { if (clDirty()) cloudPush(); else cloudPull(true); } imgFlush(); }, 60000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cloudCfg()) cloudPull(true).then(() => { if (clDirty()) cloudNote(); }); });
-  if (cloudCfg()) { cloud.st = 'busy'; updCloudUI(); cloudPull(false).then(() => cloudPush()).then(imgFlush); }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cloudCfg()) cloudPull(true).then(() => { if (clDirty() && cloud.st !== 'conflict') cloudNote(); }); });
+  if (cloudCfg()) { cloud.st = 'busy'; updCloudUI(); cloudPull(false).then(() => { if (cloud.st !== 'conflict') return cloudPush(); }).then(imgFlush); }
 }
 
 /* ================= IMAGES (V8): รูปเก็บแยกจากข้อมูลหลัก ================= */
